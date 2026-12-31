@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Under Construction</title>
+    <!-- Tailwind CSS for responsive layout and styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Animated hazard stripe pattern */
+        .hazard-stripes {
+            background: repeating-linear-gradient(
+                -45deg,
+                #facc15,
+                #facc15 20px,
+                #1e293b 20px,
+                #1e293b 40px
+            );
+            background-size: 56.57px 56.57px;
+            animation: slideStripes 2s linear infinite;
+        }
+
+        @keyframes slideStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 56.57px 0; }
+        }
+
+        /* Slow gear rotation */
+        .gear-spin-slow {
+            transform-origin: center;
+            animation: spin 8s linear infinite;
+        }
+
+        /* Reverse faster gear rotation */
+        .gear-spin-fast {
+            transform-origin: center;
+            animation: spinReverse 5s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* Gentle floating animation for the crane hook / cone */
+        .float-gentle {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Progress bar pulsing animation */
+        .progress-bar-fill {
+            animation: progressPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes progressPulse {
+            0% { width: 15%; }
+            50% { width: 72%; }
+            100% { width: 15%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-900 text-slate-100">
+
+    <!-- Top Animated Hazard Tape -->
+    <div class="w-full h-4 hazard-stripes shadow-md"></div>
+
+    <!-- Main Centered Content -->
+    <main class="flex-grow flex items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-lg bg-slate-800/80 backdrop-blur-md border border-slate-700 rounded-3xl p-8 sm:p-12 shadow-2xl text-center">
+            
+            <!-- Animated Construction SVG Illustration -->
+            <div class="relative w-48 h-40 mx-auto mb-6 flex items-center justify-center">
+                <!-- Background Glow -->
+                <div class="absolute inset-0 bg-yellow-400/10 rounded-full blur-2xl"></div>
+                
+                <!-- Gears & Traffic Cone SVG -->
+                <svg viewBox="0 0 200 160" class="w-full h-full relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Large Gear (Top Left) -->
+                    <g class="gear-spin-slow" style="transform-origin: 68px 60px;">
+                        <circle cx="68" cy="60" r="26" stroke="#facc15" stroke-width="8" stroke-dasharray="10 6" />
+                        <circle cx="68" cy="60" r="14" fill="#1e293b" stroke="#facc15" stroke-width="4" />
+                    </g>
+
+                    <!-- Small Gear (Right) -->
+                    <g class="gear-spin-fast" style="transform-origin: 125px 45px;">
+                        <circle cx="125" cy="45" r="16" stroke="#94a3b8" stroke-width="6" stroke-dasharray="7 5" />
+                        <circle cx="125" cy="45" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="3" />
+                    </g>
+
+                    <!-- Floating Traffic Cone (Center Foreground) -->
+                    <g class="float-gentle">
+                        <!-- Cone Base -->
+                        <rect x="65" y="130" width="70" height="10" rx="5" fill="#f97316" />
+                        <!-- Cone Body -->
+                        <path d="M80 130 L94 74 C95 70 105 70 106 74 L120 130 Z" fill="#fb923c" />
+                        <!-- White Reflective Stripes -->
+                        <path d="M85.5 108 L114.5 108 L117.5 120 L82.5 120 Z" fill="#f8fafc" />
+                        <path d="M90.5 88 L109.5 88 L111.5 96 L88.5 96 Z" fill="#f8fafc" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/30 text-yellow-400 text-xs font-semibold uppercase tracking-wider mb-4">
+                <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                CANNOT BE?!?!?!?!
+            </div>
+
+            <!-- Main Heading -->
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white uppercase mb-3">
+                Under Construction
+            </h1>
+
+            <!-- Subtext -->
+            <p class="text-slate-300 text-base sm:text-lg mb-8">
+                Please check again soon... maybe next motmot??
+            </p>
+
+            <!-- Animated Progress Indicator -->
+            <div class="w-full max-w-xs mx-auto">
+                <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden shadow-inner">
+                    <div class="h-full bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full progress-bar-fill"></div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 font-medium">
+                    Notch ko pa ilapag tanan ko nga alas, baby, ahh hehe para there's always something to look forward to mwaaa
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Animated Hazard Tape -->
+    <div class="w-full h-4 hazard-stripes shadow-md"></div>
+
+</body>
+</html>

@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- *** EDIT TEXT HERE *** Browser Tab Title -->
+  <title>K&M Virtual Bouquet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
+    .cursor-eyedropper {
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232d4434' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m2 22 1-1h3l9-9'/><path d='M3 21v-3l9-9'/><path d='m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z'/></svg>") 2 22, crosshair !important;
+    }
+    .tab-btn { position: relative; z-index: 2; }
+    #tabIndicator {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .color-target-btn { position: relative; z-index: 2; }
+    #colorTargetIndicator {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .garden-gradient-bg {
+      background: linear-gradient(180deg, #cbe4f7 0%, #e4f2f9 42%, #e6f3e4 72%, #b9dfb2 100%);
+      background-attachment: fixed;
+    }
+    .liquid-glass-footer {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 -8px 24px rgba(45, 68, 52, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    /* Switch mobile/tablet portrait layout to the 3-panel web layout when tilted horizontally */
+    @media (max-width: 1023px) and (orientation: landscape) {
+      main.workspace-main {
+        display: flex !important;
+        flex-direction: row !important;
+        padding: 0.5rem !important;
+        gap: 0.5rem !important;
+      }
+      main.workspace-main > aside:first-of-type {
+        order: 1 !important;
+        width: 240px !important;
+        height: 100% !important;
+        flex-shrink: 0 !important;
+      }
+      main.workspace-main > section {
+        order: 2 !important;
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        padding: 0.25rem !important;
+      }
+      main.workspace-main #canvasContainer {
+        flex: 1 1 0% !important;
+        height: 100% !important;
+      }
+      main.workspace-main > aside:last-of-type {
+        order: 3 !important;
+        width: 260px !important;
+        height: 100% !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="garden-gradient-bg text-[#1f2d23] h-screen overflow-hidden flex flex-col">
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace-main flex-1 grid grid-cols-2 grid-rows-[auto_1fr] lg:flex lg:flex-row min-h-0 overflow-hidden p-2 gap-2 lg:p-3 lg:gap-3">
+
+    <!-- LEFT PANEL: WRAPPERS / FLOWERS / FILLERS -->
+    <aside class="order-2 lg:order-1 col-span-1 w-full lg:w-[340px] xl:w-[380px] bg-white border border-[#d5e0d7] rounded-2xl shadow-lg overflow-hidden flex flex-col min-h-0 h-full lg:h-auto shrink-0">
+      <!-- Sliding Tabs -->
+      <div class="p-1.5 lg:p-2 border-b border-[#e4ece5] shrink-0">
+        <div id="tabBar" class="relative grid grid-cols-3 bg-[#e9f0ea] p-0.5 lg:p-1 rounded-xl">
+          <div id="tabIndicator" class="absolute top-0.5 bottom-0.5 left-0.5 lg:top-1 lg:bottom-1 lg:left-1 rounded-lg bg-[#4a6b53] shadow-sm pointer-events-none" style="width: calc(33.333% - 3px);"></div>
+          <!-- *** EDIT TEXT HERE *** Tab Labels -->
+          <button data-tab="wrappers" class="tab-btn py-1 lg:py-1.5 text-[10px] lg:text-xs font-semibold text-white rounded-lg transition-colors">Wrappers</button>
+          <button data-tab="flowers" class="tab-btn py-1 lg:py-1.5 text-[10px] lg:text-xs font-semibold text-[#3b5743] rounded-lg transition-colors">Flowers</button>
+          <button data-tab="fillers" class="tab-btn py-1 lg:py-1.5 text-[10px] lg:text-xs font-semibold text-[#3b5743] rounded-lg transition-colors">Fillers</button>
+        </div>
+      </div>
+
+      <!-- Asset Grid (Independently Scrollable on Mobile) -->
+      <div id="assetGrid" class="flex-1 overflow-y-auto overscroll-contain p-1.5 lg:p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-1.5 content-start"></div>
+    </aside>
+
+    <!-- CENTER PANEL: BOUQUET CANVAS (Compact at top on mobile) -->
+    <section class="order-1 lg:order-2 col-span-2 flex flex-col items-stretch p-2 lg:p-2 pt-2.5 lg:pt-2 min-w-0 min-h-0 lg:flex-1 bg-white/80 backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-none border lg:border-0 border-[#c5d6c8] rounded-2xl shadow-md lg:shadow-none">
+      <!-- Top Bar directly above Canvas Box -->
+      <div class="w-full flex items-center justify-between mb-1.5 shrink-0">
+        <!-- *** EDIT TEXT HERE *** Canvas Hint -->
+        <span class="text-[11px] font-medium text-[#5e7463] hidden sm:inline">Add as many flowers as you'd like to your heart's content, baby!</span>
+        <div class="ml-auto flex items-center gap-1.5">
+          <button id="undoBtn" type="button" title="Undo (Ctrl+Z)" disabled class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/90 hover:bg-[#e6efe8] text-[#2d4434] text-sm font-semibold border border-[#c5d6c8] shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">↶</button>
+          <button id="redoBtn" type="button" title="Redo (Ctrl+Y)" disabled class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/90 hover:bg-[#e6efe8] text-[#2d4434] text-sm font-semibold border border-[#c5d6c8] shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">↷</button>
+          <!-- *** EDIT TEXT HERE *** Clear Canvas Button -->
+          <button id="clearAllBtn" class="px-3 py-1 rounded-lg bg-white/90 hover:bg-red-50 text-[#5e7463] hover:text-red-600 text-xs font-medium border border-[#c5d6c8] shadow-sm transition">
+            Clear Canvas
+          </button>
+        </div>
+      </div>
+
+      <!-- Bouquet Canvas Container -->
+      <div id="canvasContainer" class="relative w-full h-[34vh] sm:h-[40vh] lg:flex-1 lg:h-full rounded-2xl shadow-xl border border-[#c8d8cb] overflow-hidden select-none bg-[#f3f7f4]">
+        <canvas id="stageCanvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- In-Canvas Dedication: FROM (upper-left, flush left) -->
+        <div id="fromPill" class="absolute top-3 left-3 max-w-[52%] pointer-events-auto flex items-center gap-1.5 bg-white/60 focus-within:bg-white/90 backdrop-blur-xs rounded-lg px-3 py-1.5 border border-[#c8d8cb]/60 focus-within:ring-1 focus-within:ring-[#4a6b53] transition-colors">
+          <!-- *** EDIT TEXT HERE *** From Label -->
+          <span id="fromLabel" class="text-sm sm:text-base font-serif-display italic text-[#2d4434] shrink-0 transition-colors">From:</span>
+          <!-- *** EDIT TEXT HERE *** From Name Placeholder -->
+          <input id="fromInput" type="text" placeholder="Your Baby, with Love" class="w-full min-w-0 bg-transparent text-sm sm:text-base font-serif-display italic text-[#2d4434] placeholder:text-[#5e7463]/70 focus:outline-none transition-colors" />
+        </div>
+
+        <!-- In-Canvas Dedication: TO (lower-left, flush left matching FROM) -->
+        <div id="toPill" class="absolute bottom-3 left-3 max-w-[52%] pointer-events-auto flex items-center gap-1.5 bg-white/60 focus-within:bg-white/90 backdrop-blur-xs rounded-lg px-3 py-1.5 border border-[#c8d8cb]/60 focus-within:ring-1 focus-within:ring-[#4a6b53] transition-colors">
+          <!-- *** EDIT TEXT HERE *** To Label -->
+          <span id="toLabel" class="text-sm sm:text-base font-serif-display italic text-[#2d4434] shrink-0 transition-colors">To:</span>
+          <!-- *** EDIT TEXT HERE *** To Name Placeholder -->
+          <input id="toInput" type="text" placeholder="My Lalove" class="w-full min-w-0 bg-transparent text-sm sm:text-base font-serif-display italic text-[#2d4434] placeholder:text-[#5e7463]/70 focus:outline-none transition-colors" />
+        </div>
+
+        <!-- Eyedropper Magnifier Loupe -->
+        <div id="eyedropperLoupe" class="fixed hidden pointer-events-none z-50">
+          <div class="w-24 h-24 rounded-full overflow-hidden border-[3px] border-white shadow-2xl relative bg-white">
+            <canvas id="loupeCanvas" width="96" height="96" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="w-2.5 h-2.5 border border-black bg-transparent shadow-[0_0_0_1px_#fff]"></div>
+            </div>
+          </div>
+          <div class="mt-1.5 mx-auto w-fit px-2 py-0.5 rounded bg-white/95 border border-[#c5d6c8] shadow flex items-center gap-1.5 text-[11px] font-mono text-[#1f2d23]">
+            <span id="loupeSwatch" class="w-3 h-3 rounded-sm border border-black/20 inline-block"></span>
+            <span id="loupeHex">#FFFFFF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: SYMBOLISM, LAYERING, COLOR WHEEL, DOWNLOAD (Independently Scrollable on Mobile) -->
+    <aside class="order-3 col-span-1 w-full lg:w-[370px] xl:w-[400px] bg-white border border-[#d5e0d7] rounded-2xl shadow-lg overflow-y-auto overscroll-contain flex flex-col min-h-0 h-full lg:h-auto shrink-0">
+
+      <!-- 1. SYMBOLISM BOX (Auto-sized to fit longest text without scrolling) -->
+      <div class="p-2 lg:p-3 border-b border-[#e4ece5] shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <!-- *** EDIT TEXT HERE *** Symbolism Header -->
+          <h2 id="symbolismHeader" class="text-[10px] lg:text-xs font-bold uppercase tracking-wider text-[#3b5743]">Uhm, actually...&#9757;&#129299;</h2>
+          <span id="selectedTypeTag" class="text-[9px] lg:text-[10px] px-1.5 lg:px-2 py-0.5 rounded-full bg-[#e6efe8] text-[#2d4434] font-medium hidden">Flower</span>
+        </div>
+        <div class="bg-[#f3f7f4] border border-[#d5e0d7] rounded-xl p-2 lg:p-3 min-h-[84px] lg:min-h-[112px]">
+          <!-- *** EDIT TEXT HERE *** Default Symbolism Title -->
+          <h3 id="symbolismTitle" class="font-serif-display font-semibold text-xs lg:text-sm text-[#2d4434] mb-0.5">Select a Flower</h3>
+          <!-- *** EDIT TEXT HERE *** Default Symbolism Description -->
+          <p id="symbolismText" class="text-[10px] lg:text-xs text-[#4a5d4f] leading-relaxed">I know you love learning about flowers, baby, so go ahead and click one from the left panel, and this will tell you what they symbolize! May side comments lang ko here and there hehe mwa</p>
+        </div>
+      </div>
+
+      <!-- 2. TRANSPARENCY & LAYERING -->
+      <div class="p-2 lg:p-2.5 border-b border-[#e4ece5] space-y-2 shrink-0">
+        <div>
+          <div class="flex items-center justify-between text-[10px] lg:text-xs mb-0.5">
+            <!-- *** EDIT TEXT HERE *** Transparency Label -->
+            <span class="font-semibold text-[#2d4434]">Transparency</span>
+            <span id="opacityValue" class="font-mono text-[#5e7463]">100%</span>
+          </div>
+          <input id="opacitySlider" type="range" min="10" max="100" value="100" disabled class="w-full accent-[#4a6b53] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" />
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-1">
+          <!-- *** EDIT TEXT HERE *** Layering Button Labels -->
+          <button id="btnToTop" class="py-1 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] text-[10px] font-medium border border-[#d5e0d7] transition">To Top</button>
+          <button id="btnUp" class="py-1 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] text-[10px] font-medium border border-[#d5e0d7] transition">Move Up</button>
+          <button id="btnDuplicate" class="py-1 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] text-[10px] font-medium border border-[#d5e0d7] transition">Copy</button>
+          <button id="btnToBottom" class="py-1 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] text-[10px] font-medium border border-[#d5e0d7] transition">To Bottom</button>
+          <button id="btnDown" class="py-1 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] text-[10px] font-medium border border-[#d5e0d7] transition">Move Down</button>
+          <button id="btnDelete" class="py-1 px-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[10px] font-medium border border-red-200 transition">Delete</button>
+          <button id="btnFlip" class="col-span-2 lg:col-span-3 py-1 px-2 rounded-lg bg-[#e6efe8] hover:bg-[#d5e4d8] text-[#2d4434] text-[10px] font-semibold border border-[#c5d6c8] transition">⇄ Flip Horizontally</button>
+        </div>
+
+        <!-- Layers List -->
+        <div>
+          <div class="flex items-center justify-between mb-0.5">
+            <!-- *** EDIT TEXT HERE *** Layers Header -->
+            <span class="text-[10px] lg:text-xs font-semibold text-[#2d4434]">Layers</span>
+            <span id="layerCount" class="text-[9px] lg:text-[10px] text-[#5e7463]">0 items</span>
+          </div>
+          <div id="layersList" class="bg-[#f7faf8] border border-[#d5e0d7] rounded-xl p-1 max-h-[104px] overflow-y-auto space-y-1">
+            <!-- *** EDIT TEXT HERE *** Empty Layers Message -->
+            <p class="text-[10px] lg:text-[11px] text-[#5e7463] text-center py-2">No layers yet. Add a wrapper or flower, baby!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. COLOR WHEEL -->
+      <div class="p-2 lg:p-2.5 border-b border-[#e4ece5] shrink-0">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 mb-1.5">
+          <!-- *** EDIT TEXT HERE *** Color Target Label -->
+          <span class="text-[10px] lg:text-xs font-semibold text-[#2d4434] shrink-0">Color Adjustment</span>
+          <div id="colorTargetGroup" class="relative grid grid-cols-3 bg-[#e9f0ea] p-0.5 rounded-lg border border-[#d5e0d7] shrink-0">
+            <div id="colorTargetIndicator" class="absolute top-0.5 bottom-0.5 left-0.5 rounded-md bg-[#4a6b53] shadow-xs pointer-events-none" style="width: calc(33.333% - 1.33px);"></div>
+            <button type="button" data-target="background" class="color-target-btn px-1.5 lg:px-2 py-0.5 rounded-md text-[9px] lg:text-[10px] font-semibold text-white transition-colors">BG</button>
+            <button type="button" data-target="wrapper" class="color-target-btn px-1.5 lg:px-2 py-0.5 rounded-md text-[9px] lg:text-[10px] font-semibold text-[#3b5743] transition-colors">Wrapper</button>
+            <button type="button" data-target="selected" class="color-target-btn px-1.5 lg:px-2 py-0.5 rounded-md text-[9px] lg:text-[10px] font-semibold text-[#3b5743] transition-colors">Flower</button>
+          </div>
+          <input type="hidden" id="colorTarget" value="background" />
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-2 lg:gap-2.5">
+          <canvas id="colorWheelCanvas" width="110" height="110" class="w-[82px] h-[82px] lg:w-[88px] lg:h-[88px] rounded-full shadow-inner border border-[#d5e0d7] cursor-crosshair shrink-0"></canvas>
+          <div class="w-full lg:flex-1 space-y-1.5 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <div id="colorPreview" class="w-5 h-5 rounded-md border border-[#c5d6c8] shrink-0" style="background:#f3f7f4;"></div>
+              <input id="hexInput" type="text" value="#F3F7F4" class="w-full px-1.5 py-0.5 text-[10px] lg:text-[11px] font-mono border border-[#c5d6c8] rounded-md text-[#2d4434]" />
+            </div>
+            <div class="flex gap-1">
+              <button id="eyedropperBtn" class="flex-1 py-0.5 px-1.5 rounded-lg bg-[#e6efe8] hover:bg-[#d5e4d8] text-[#2d4434] text-[10px] font-medium border border-[#c5d6c8] transition">Eyedrop</button>
+              <button id="resetColorBtn" class="py-0.5 px-1.5 rounded-lg bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#5e7463] text-[10px] font-medium border border-[#d5e0d7] transition">Reset</button>
+            </div>
+            <div>
+              <label class="text-[9px] lg:text-[10px] text-[#5e7463] flex justify-between">
+                <span id="tintLabel">Tint Strength</span><span id="tintVal">35%</span>
+              </label>
+              <input id="tintStrengthSlider" type="range" min="0" max="100" value="35" disabled class="w-full accent-[#4a6b53] disabled:opacity-40 disabled:cursor-not-allowed" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset Swatches -->
+        <div id="presetSwatches" class="flex flex-wrap gap-1 mt-2"></div>
+      </div>
+
+      <!-- 4. DOWNLOAD -->
+      <div class="p-2 lg:p-2.5 flex flex-col items-center justify-center gap-1.5 shrink-0 bg-[#f7faf8]">
+        <!-- *** EDIT TEXT HERE *** Download Button -->
+        <button id="downloadBtn" class="w-full max-w-[240px] py-2 rounded-xl bg-[#4a6b53] hover:bg-[#3b5743] text-white text-[11px] lg:text-xs font-semibold shadow-md transition active:scale-[0.99]">
+          Download Bouquet
+        </button>
+        <!-- *** EDIT TEXT HERE *** Transparent Download Button -->
+        <button id="downloadTransparentBtn" class="w-full max-w-[240px] py-1.5 rounded-xl bg-white hover:bg-[#e6efe8] text-[#2d4434] text-[10px] lg:text-[11px] font-semibold border border-[#c5d6c8] shadow-sm transition active:scale-[0.99]">
+          Download Transparent PNG
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="liquid-glass-footer relative px-4 py-2 flex items-center justify-center shrink-0 z-20">
+    <!-- *** EDIT TEXT HERE *** Subtitle -->
+    <p class="text-xs text-[#2d4434] font-medium text-center drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">For my lalove, who loves giving me flowers 💐</p>
+    <div id="loadArtSheetsWrap" class="absolute right-4 flex items-center">
+      <!-- Subtle optional re-link / load sheets button -->
+      <label for="artSheetInput" class="px-3 py-1 rounded-lg bg-white/55 hover:bg-white/80 text-[#2d4434] text-xs font-medium border border-white/75 shadow-sm backdrop-blur-sm cursor-pointer transition">
+        <!-- *** EDIT TEXT HERE *** Upload Sheets Button -->
+        Load Art Sheets
+      </label>
+      <input id="artSheetInput" type="file" accept="image/*" multiple class="hidden" />
+    </div>
+  </footer>
+
+  <!-- SHOP ICON EDITOR MODAL -->
+  <div id="iconModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-[#c5d6c8] w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#e4ece5] flex items-center justify-between bg-[#f7faf8]">
+        <h3 class="font-serif-display font-semibold text-[#2d4434]">Edit Icon</h3>
+        <button id="closeIconModal" class="text-[#5e7463] hover:text-[#1f2d23] text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 flex flex-col items-center space-y-3">
+        <div class="w-48 h-48 rounded-full overflow-hidden border-2 border-[#4a6b53] shadow-inner bg-[#f3f7f4] cursor-move">
+          <canvas id="iconCropCanvas" width="192" height="192" class="w-full h-full block touch-none"></canvas>
+        </div>
+        <div class="w-full space-y-2">
+          <label class="block text-xs text-[#3b5743]">Zoom / Resize
+            <input id="iconZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" class="w-full accent-[#4a6b53]" />
+          </label>
+          <label class="block text-xs text-[#3b5743]">Rotate
+            <input id="iconRotateSlider" type="range" min="-180" max="180" step="1" value="0" class="w-full accent-[#4a6b53]" />
+          </label>
+        </div>
+        <div class="flex gap-2 w-full pt-1">
+          <label for="iconFileInput" class="flex-1 py-2 rounded-xl bg-[#e6efe8] hover:bg-[#d5e4d8] text-[#2d4434] text-xs font-semibold text-center cursor-pointer border border-[#c5d6c8] transition">Upload Photo</label>
+          <input id="iconFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="saveIconBtn" class="flex-1 py-2 rounded-xl bg-[#4a6b53] hover:bg-[#3b5743] text-white text-xs font-semibold transition">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-DOWNLOAD LETTER PROMPT MODAL -->
+  <div id="letterModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-[#c5d6c8] w-full max-w-sm p-5 text-center space-y-4">
+      <h3 class="font-serif-display font-semibold text-lg text-[#2d4434]">Bouquet Downloaded!</h3>
+      <p class="text-xs text-[#5e7463]">Would you like to add a letter to go with your bouquet?</p>
+      <div class="flex gap-2">
+        <button id="closeLetterModal" class="flex-1 py-2 px-2 rounded-xl bg-[#f3f7f4] hover:bg-[#e6efe8] text-[#2d4434] border border-[#d5e0d7] transition flex flex-col items-center justify-center leading-tight">
+          <span class="text-xs font-semibold">Maybe Later</span>
+          <span class="text-[10px] font-normal text-[#5e7463] mt-0.5">(me sad :&lt;)</span>
+        </button>
+        <!-- *** EDIT LINK HERE *** Point href to your letter page -->
+        <a href="oops.html" class="flex-1 py-2 px-2 rounded-xl bg-[#4a6b53] hover:bg-[#3b5743] text-white transition flex flex-col items-center justify-center leading-tight">
+          <span class="text-xs font-semibold">Yes!</span>
+          <span class="text-[10px] font-normal text-white/80 mt-0.5">(yey! hapi hapi hapiii)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[#2d4434] text-white text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. DATA: NORMALIZED BOUNDING BOXES (EXCLUDING ALL PRINTED TEXT LABELS)
+     *    - 1.jpg: Flowers (3x5 grid, light gray ~#DCDCDC)
+     *    - 2.jpg: Fillers (2 rows, light gray ~#DCDCDC)
+     *    - 3.jpg: Wrapper Foregrounds (front flaps / bows, white #FFFFFF)
+     *    - 4.jpg: Wrapper Backgrounds (back sheets / interior, white #FFFFFF)
+     *************************************************************************/
+    const WRAPPERS = [
+      { id: 'w-newspaper', name: 'Newspaper Print',       sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.00, 0.05, 0.25, 0.29], frontAlpha: 1 },
+      { id: 'w-kraft',     name: 'Kraft Paper',           sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.25, 0.05, 0.25, 0.29], frontAlpha: 1 },
+      { id: 'w-burlap',    name: 'Burlap',                sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.50, 0.05, 0.25, 0.29], frontAlpha: 1 },
+      { id: 'w-ribbon',    name: 'Ribbon',                sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.75, 0.05, 0.25, 0.29], frontAlpha: 1, isForegroundBow: true },
+      { id: 'w-korean',    name: 'Korean Wrap',           sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.02, 0.37, 0.32, 0.28], frontAlpha: 1 },
+      { id: 'w-twotoned',  name: 'Two-Toned',             sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.34, 0.37, 0.32, 0.28], frontAlpha: 1 },
+      { id: 'w-snowmesh',  name: 'Snow & Pleated Mesh',   sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.66, 0.37, 0.32, 0.28], frontAlpha: 0.82 },
+      { id: 'w-embossed',  name: 'Embossed',              sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.16, 0.67, 0.34, 0.26], frontAlpha: 1 },
+      { id: 'w-cotton',    name: 'Cotton Lining & Tulle', sheet: '3.jpg', bgSheet: '4.jpg', rect: [0.50, 0.67, 0.34, 0.26], frontAlpha: 1 }
+    ];
+
+    const FLOWERS = [
+      // Row 1 (1.jpg)
+      { id: 'f-sunflower',     name: 'Sunflower',     sheet: '1.jpg', rect: [0.01, 0.03, 0.20, 0.28], symbolism: 'Loyalty, adoration, and unwavering warmth. Like a sunflower (and according to my close personal friend, Adele), where you go, I go. Your favorite, baby, so I put it on the choices of flowers first hehe <3' },
+      { id: 'f-purple-lily',   name: 'Purple Lily',   sheet: '1.jpg', rect: [0.21, 0.03, 0.19, 0.28], symbolism: 'Deep admiration, passion, and dignified love. I love you more than I love mushrooms. Also one of your faves mwaaa!' },
+      { id: 'f-purple-orchid', name: 'Purple Orchid', sheet: '1.jpg', rect: [0.41, 0.05, 0.18, 0.26], symbolism: 'Rare beauty, devotion, and cherished affection. You da real rare beauty, baby!' },
+      { id: 'f-ranunculus',    name: 'Ranunculus',    sheet: '1.jpg', rect: [0.60, 0.03, 0.18, 0.28], symbolism: 'Radiant charm and irresistible attraction. Giving you ranunculus is like saying, "I am completely mesmerized by you." OVERCH!' },
+      { id: 'f-calla-lily',    name: 'Calla Lily',    sheet: '1.jpg', rect: [0.80, 0.04, 0.19, 0.275], symbolism: 'Devotion, purity, and timeless romance. Timeless as in we will grow more beautiful in time ha? Hindi by the Weekend.' },
+      // Row 2 (1.jpg)
+      { id: 'f-dahlia',        name: 'Dahlia',        sheet: '1.jpg', rect: [0.01, 0.33, 0.20, 0.275], symbolism: 'Lasting commitment, inner strength, and a bond stronger than triple covalent bonds.' },
+      { id: 'f-peony',         name: 'Peonies',       sheet: '1.jpg', rect: [0.21, 0.34, 0.22, 0.265], symbolism: 'Deep romance, warmth, and a happy life together. I hope for more hina signal calls with my minecraft/roblox character girlfriend.' },
+      { id: 'f-tulip',         name: 'Tulip',         sheet: '1.jpg', rect: [0.43, 0.33, 0.16, 0.275], symbolism: 'Perfect, unconditional love. I would choose you over and over again, baby, with no hesitation.' },
+      { id: 'f-chrysanthemum', name: 'Chrysanthemum', sheet: '1.jpg', rect: [0.60, 0.33, 0.19, 0.275], symbolism: 'Loyalty, joy, and growing old together. Date idea kung puti na buhok ta: tiklodanay wheelchair' },
+      { id: 'f-daffodil',      name: 'Daffodil',      sheet: '1.jpg', rect: [0.79, 0.34, 0.19, 0.265], symbolism: 'New beginnings, hope, and pure joy. Every "start over" we have humbles me because of how much I have yet to learn about you. But here I am, always hoping.' },
+      // Row 3 (1.jpg)
+      { id: 'f-iris',          name: 'Iris',          sheet: '1.jpg', rect: [0.01, 0.63, 0.19, 0.31], symbolism: 'Deep trust, faith, and cherished affection. You are my safe space. My home.' },
+      { id: 'f-carnation',     name: 'Carnation',     sheet: '1.jpg', rect: [0.21, 0.63, 0.19, 0.30], symbolism: 'Fascination, gratitude, and tender love. Thank you for being my anchor.' },
+      { id: 'f-violet',        name: 'Violet',        sheet: '1.jpg', rect: [0.41, 0.62, 0.19, 0.31], symbolism: 'Faithfulness and quiet devotion. Your place in my heart is yours and yours alone, baby.' },
+      { id: 'f-hyacinth',      name: 'Hyacinth',      sheet: '1.jpg', rect: [0.62, 0.64, 0.18, 0.29], symbolism: 'Sincerity, playfulness, and constant love. Daw ka ma serious, then ma laugh, then ma cry, then mangakig hehe ✌️' },
+      { id: 'f-anemone',       name: 'Anemone',       sheet: '1.jpg', rect: [0.81, 0.66, 0.18, 0.27], symbolism: 'Protection, anticipation, and heartfelt sincerity. Looking forward talaga sa future ta and waking up next to you everyday, baby.' }
+    ];
+
+    const FILLERS = [
+      // Row 1 (2.jpg)
+      { id: 'fl-aster',       name: 'Aster',        sheet: '2.jpg', rect: [0.02, 0.09, 0.20, 0.42], symbolism: 'Patience, elegance, and enduring love. Ikaw talaga ang pinaka patient girlfriend sa worldst kay ma agwanta mo ko for more than a year na 😭' },
+      { id: 'fl-snapdragon',  name: 'Snapdragon',   sheet: '2.jpg', rect: [0.25, 0.09, 0.18, 0.41], symbolism: 'Strength and playful charm. Ikaw lang maka bring out sang tanan ko nga kinds of laugh, baby.' },
+      { id: 'fl-lavender',    name: 'Lavender',     sheet: '2.jpg', rect: [0.45, 0.10, 0.15, 0.40], symbolism: 'Serenity, comfort, and quiet devotion. I love coming home to you, baby. My comfort place (and fave comfort food?)' },
+      { id: 'fl-daisy',       name: 'Daisy',        sheet: '2.jpg', rect: [0.63, 0.13, 0.16, 0.37], symbolism: 'True love, innocence, and cheerful loyalty. You always bring out the fun in everything, baby.' },
+      { id: 'fl-yarrow',      name: 'Yarrow',       sheet: '2.jpg', rect: [0.82, 0.14, 0.17, 0.36], symbolism: 'Healing, courage, and everlasting love. Thank you for standing up for us, baby. Thank you for healing even the 5-year-old me with your unconditional love. Pati dysme ko lusa simo ah!' },
+      // Row 2 (2.jpg)
+      { id: 'fl-babysbreath', name: "Baby's Breath", sheet: '2.jpg', rect: [0.26, 0.54, 0.24, 0.36], symbolism: 'Everlasting love, purity, and sincerity. All that I am, and all that I have, are forever yours.' },
+      { id: 'fl-amaranth',    name: 'Amaranth',     sheet: '2.jpg', rect: [0.56, 0.53, 0.22, 0.37], symbolism: 'Unfading love and enduring devotion. Madula lang itom ka buhok ta kag malaba lang bangs ta nga duwa, but steady ko di and ang love ko for you baby.' }
+    ];
+
+    const PRESET_COLORS = [
+      '#f3f7f4', '#e8f0ea', '#d5e4d8', '#4a6b53', '#2d4434',
+      '#f8b4b4', '#f6c28b', '#fde68a', '#c4b5fd', '#f9a8d4'
+    ];
+
+    /*************************************************************************
+     * 2. STATE & HELPERS
+     *************************************************************************/
+    const state = {
+      activeTab: 'wrappers',
+      layers: [],
+      selectedUid: null,
+      bgColor: '#f3f7f4',
+      bgBaseColor: '#f3f7f4',
+      bgLightness: 50,
+      bgTintColor: null,
+      bgTintStrength: 0.35,
+      eyedropperActive: false
+    };
+    const spriteCache = new Map();       // id -> cleaned transparent canvas (foreground for wrappers / fallback for flowers)
+    const wrapperBgCache = new Map();    // id -> cleaned transparent background canvas from 4.jpg
+    const petalCache = new Map();        // id -> cleaned transparent petals/head canvas (petals 1 / petals 2)
+    const stemCache = new Map();         // id -> cleaned transparent stem/leaves canvas (stems 1 / stems 2)
+    const tintedCache = new Map();       // `${id}|${part}|${hex}|${strength}` -> offscreen tinted canvas
+    const loadedSheets = new Map();
+    const missingSheets = new Set();
+    const uploadedSheetKeys = new Set();
+    let assetsLocked = false;
+    let paperPattern = null;
+    let dragInfo = null;
+    let nextUid = 1;
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 50;
+
+    function snapshotState() {
+      return {
+        layers: state.layers.map(l => ({ ...l })),
+        selectedUid: state.selectedUid,
+        bgColor: state.bgColor,
+        bgBaseColor: state.bgBaseColor,
+        bgLightness: state.bgLightness,
+        bgTintColor: state.bgTintColor,
+        bgTintStrength: state.bgTintStrength,
+        nextUid
+      };
+    }
+
+    function updateUndoRedoButtons() {
+      const uBtn = document.getElementById('undoBtn');
+      const rBtn = document.getElementById('redoBtn');
+      if (uBtn) uBtn.disabled = undoStack.length === 0;
+      if (rBtn) rBtn.disabled = redoStack.length === 0;
+    }
+
+    function pushHistory() {
+      undoStack.push(snapshotState());
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function restoreState(snap) {
+      state.layers = snap.layers.map(l => ({ ...l }));
+      state.selectedUid = snap.selectedUid;
+      state.bgColor = snap.bgColor;
+      state.bgBaseColor = snap.bgBaseColor || snap.bgColor;
+      state.bgLightness = typeof snap.bgLightness === 'number' ? snap.bgLightness : 50;
+      state.bgTintColor = snap.bgTintColor;
+      state.bgTintStrength = snap.bgTintStrength;
+      nextUid = snap.nextUid;
+      syncDedicationContrast();
+      syncRightPanel();
+      requestRender();
+    }
+
+    function performUndo() {
+      if (undoStack.length === 0) return;
+      redoStack.push(snapshotState());
+      restoreState(undoStack.pop());
+      updateUndoRedoButtons();
+    }
+
+    function performRedo() {
+      if (redoStack.length === 0) return;
+      undoStack.push(snapshotState());
+      restoreState(redoStack.pop());
+      updateUndoRedoButtons();
+    }
+
+    const stageCanvas = document.getElementById('stageCanvas');
+    const stageCtx = stageCanvas ? stageCanvas.getContext('2d') : null;
+    const wheelCanvas = document.getElementById('colorWheelCanvas');
+    const wheelCtx = wheelCanvas ? wheelCanvas.getContext('2d') : null;
+
+    function bindBtn(id, fn) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function getAssetById(id) {
+      return [...WRAPPERS, ...FLOWERS, ...FILLERS].find(a => a.id === id);
+    }
+
+    function createPaperPattern() {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 160;
+      const g = c.getContext('2d');
+      const img = g.createImageData(c.width, c.height);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = 225 + Math.floor((Math.random() - 0.5) * 32);
+        img.data[i] = v;
+        img.data[i + 1] = v - 2;
+        img.data[i + 2] = v - 5;
+        img.data[i + 3] = 28 + Math.floor(Math.random() * 24);
+      }
+      g.putImageData(img, 0, 0);
+      paperPattern = c;
+    }
+
+    /*************************************************************************
+     * 3. COLOR CONVERSION HELPERS (FOR PETAL-ONLY RECOLORING)
+     *************************************************************************/
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function adjustHexLightness(hex, lightnessVal) {
+      const { r, g, b } = hexToRgb(hex);
+      const t = lightnessVal / 50; // 0 = black, 1 = base color, 2 = white
+      let nr, ng, nb;
+      if (t <= 1) {
+        nr = Math.round(r * t);
+        ng = Math.round(g * t);
+        nb = Math.round(b * t);
+      } else {
+        const w = t - 1;
+        nr = Math.round(r + (255 - r) * w);
+        ng = Math.round(g + (255 - g) * w);
+        nb = Math.round(b + (255 - b) * w);
+      }
+      return rgbToHex(nr, ng, nb);
+    }
+
+    function isDarkColor(hex) {
+      if (!hex) return false;
+      const { r, g, b } = hexToRgb(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum < 0.52;
+    }
+
+    function syncDedicationContrast() {
+      const dark = isDarkColor(state.bgColor);
+      const textColor = dark ? '#ffffff' : '#2d4434';
+      const placeholderClassAdd = dark ? 'placeholder:text-white/75' : 'placeholder:text-[#5e7463]/70';
+      const placeholderClassRem = dark ? 'placeholder:text-[#5e7463]/70' : 'placeholder:text-white/75';
+      const pillBgAdd = dark ? 'bg-black/35' : 'bg-white/60';
+      const pillBgRem = dark ? 'bg-white/60' : 'bg-black/35';
+      const pillFocusAdd = dark ? 'focus-within:bg-black/55' : 'focus-within:bg-white/90';
+      const pillFocusRem = dark ? 'focus-within:bg-white/90' : 'focus-within:bg-black/55';
+      const pillBorderAdd = dark ? 'border-white/30' : 'border-[#c8d8cb]/60';
+      const pillBorderRem = dark ? 'border-[#c8d8cb]/60' : 'border-white/30';
+
+      ['fromPill', 'toPill'].forEach(id => {
+        const pill = document.getElementById(id);
+        if (!pill) return;
+        pill.classList.remove(pillBgRem, pillFocusRem, pillBorderRem);
+        pill.classList.add(pillBgAdd, pillFocusAdd, pillBorderAdd);
+      });
+      ['fromLabel', 'toLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.color = textColor;
+      });
+      ['fromInput', 'toInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.color = textColor;
+        el.classList.remove(placeholderClassRem);
+        el.classList.add(placeholderClassAdd);
+      });
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: h * 360, s, l };
+    }
+
+    /**
+     * Generates/caches a recolored offscreen canvas for a layer:
+     * - Wrappers: uniform tint across opaque paper pixels (supports 'bg' and 'fg' parts).
+     * - Flowers & Fillers: supports 'petals' (head), 'stem' (stem/leaves), or 'fg' (combined fallback).
+     */
+    function getTintedSprite(layer, part = 'fg') {
+      let base;
+      if (layer.type === 'wrapper') {
+        base = part === 'bg'
+          ? (wrapperBgCache.get(layer.id) || spriteCache.get(layer.id))
+          : spriteCache.get(layer.id);
+      } else if (part === 'petals') {
+        base = petalCache.get(layer.id);
+      } else if (part === 'stem') {
+        base = stemCache.get(layer.id);
+      } else {
+        base = spriteCache.get(layer.id);
+      }
+      if (!base || !layer.tint) return base;
+      const strength = typeof layer.tintStrength === 'number' ? layer.tintStrength : 0.35;
+      if (strength <= 0.005) return base;
+
+      const key = `${layer.id}|${part}|${layer.tint.toUpperCase()}|${Math.round(strength * 100)}`;
+      if (tintedCache.has(key)) return tintedCache.get(key);
+
+      const c = document.createElement('canvas');
+      c.width = base.width;
+      c.height = base.height;
+      const g = c.getContext('2d');
+      g.drawImage(base, 0, 0);
+
+      try {
+        const imgData = g.getImageData(0, 0, c.width, c.height);
+        const px = imgData.data;
+        const { r: tr, g: tg, b: tb } = hexToRgb(layer.tint);
+        const isWrapper = layer.type === 'wrapper';
+
+        for (let i = 0; i < px.length; i += 4) {
+          const a = px[i + 3];
+          if (a === 0) continue;
+
+          const r = px[i], gr = px[i + 1], b = px[i + 2];
+
+          if (!isWrapper) {
+            const { h, s } = rgbToHsl(r, gr, b);
+            // Skip green/olive foliage pixels (hue ~65°-165° with moderate saturation)
+            const isGreenFoliage = h >= 65 && h <= 165 && s >= 0.14;
+            if (isGreenFoliage) continue;
+          }
+
+          // Blend softly while preserving watercolor luminance/shading
+          const lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255;
+          const multR = tr * Math.min(1.25, lum * 1.15);
+          const multG = tg * Math.min(1.25, lum * 1.15);
+          const multB = tb * Math.min(1.25, lum * 1.15);
+
+          px[i]     = Math.min(255, Math.round(r  * (1 - strength) + multR * strength));
+          px[i + 1] = Math.min(255, Math.round(gr * (1 - strength) + multG * strength));
+          px[i + 2] = Math.min(255, Math.round(b  * (1 - strength) + multB * strength));
+        }
+        g.putImageData(imgData, 0, 0);
+      } catch (e) {
+        // Fallback uniform tint if pixel data cannot be read
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = layer.tint;
+        g.globalAlpha = strength;
+        g.fillRect(0, 0, c.width, c.height);
+      }
+
+      if (tintedCache.size > 80) tintedCache.clear();
+      tintedCache.set(key, c);
+      return c;
+    }
+
+    /*************************************************************************
+     * 4. SPRITE SHEET LOADING & BORDER FLOOD-FILL BACKGROUND REMOVAL
+     *************************************************************************/
+    // Procedural watercolor wrapper generator (matches 3_2.jpg & 4.jpg inspiration)
+    // Generates perfectly aligned back + front layers so wrappers work immediately
+    // without needing to upload 3.jpg / 4.jpg.
+    function generateWatercolorWrappers() {
+      const W = 320, H = 380;
+
+      function makeCanvas() {
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        return { c, g: c.getContext('2d') };
+      }
+
+      function addPaperWash(g, base, dark, light, alpha = 0.25) {
+        const grad = g.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, light);
+        grad.addColorStop(0.55, base);
+        grad.addColorStop(1, dark);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, W, H);
+        // Subtle watercolor blooms & edge granulation
+        for (let i = 0; i < 14; i++) {
+          const rx = Math.random() * W, ry = Math.random() * H;
+          const rad = 28 + Math.random() * 58;
+          const bg = g.createRadialGradient(rx, ry, 2, rx, ry, rad);
+          bg.addColorStop(0, i % 2 === 0 ? light : dark);
+          bg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.globalAlpha = alpha;
+          g.fillStyle = bg;
+          g.beginPath();
+          g.arc(rx, ry, rad, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+      }
+
+      function drawBow(g, cx, cy, color, darkColor, scale = 1, ribbonStyle = 'bow') {
+        g.save();
+        g.translate(cx, cy);
+        g.scale(scale, scale);
+
+        if (ribbonStyle === 'twine') {
+          g.strokeStyle = darkColor;
+          g.lineWidth = 3.5;
+          for (let i = -4; i <= 4; i += 4) {
+            g.beginPath();
+            g.moveTo(-26, i);
+            g.quadraticCurveTo(0, i + 4, 26, i);
+            g.stroke();
+          }
+          g.lineWidth = 2.8;
+          // Twine loops
+          g.beginPath();
+          g.ellipse(-18, -4, 18, 9, -0.35, 0, Math.PI * 2);
+          g.ellipse(18, -4, 18, 9, 0.35, 0, Math.PI * 2);
+          g.stroke();
+          // Hanging tails
+          g.beginPath();
+          g.moveTo(-4, 4); g.quadraticCurveTo(-24, 28, -32, 48);
+          g.moveTo(4, 4); g.quadraticCurveTo(22, 30, 30, 48);
+          g.stroke();
+          g.restore();
+          return;
+        }
+
+        // Ribbon tails
+        g.fillStyle = color;
+        g.strokeStyle = darkColor;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(-8, 4); g.quadraticCurveTo(-24, 34, -34, 58); g.lineTo(-18, 50); g.lineTo(-4, 10);
+        g.closePath(); g.fill(); g.stroke();
+
+        g.beginPath();
+        g.moveTo(8, 4); g.quadraticCurveTo(24, 34, 34, 58); g.lineTo(18, 50); g.lineTo(4, 10);
+        g.closePath(); g.fill(); g.stroke();
+
+        // Left & right loops
+        const drawLoop = (dir) => {
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.bezierCurveTo(dir * 32, -26, dir * 56, -8, dir * 48, 12);
+          g.bezierCurveTo(dir * 38, 22, dir * 16, 12, 0, 4);
+          g.closePath();
+          const lg = g.createLinearGradient(0, -18, dir * 46, 14);
+          lg.addColorStop(0, color);
+          lg.addColorStop(1, darkColor);
+          g.fillStyle = lg;
+          g.fill();
+          g.stroke();
+        };
+        drawLoop(-1);
+        drawLoop(1);
+
+        // Center knot
+        g.fillStyle = darkColor;
+        g.beginPath();
+        g.roundRect(-10, -9, 20, 18, 6);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+
+      const defs = [
+        { id: 'w-newspaper', base: '#e8dcc8', mid: '#d8c5a8', dark: '#a99173', tie: '#8c6d46', tieDark: '#5e4629', style: 'twine', pattern: 'news' },
+        { id: 'w-kraft',     base: '#dfbe91', mid: '#caa06e', dark: '#9c7244', tie: '#7b3048', tieDark: '#4f1b2b', style: 'bow',   pattern: 'plain' },
+        { id: 'w-burlap',    base: '#c9a06c', mid: '#ab7e4a', dark: '#7c552b', tie: '#a07d50', tieDark: '#694d2c', style: 'twine', pattern: 'burlap' },
+        { id: 'w-ribbon',    base: '#f6efe4', mid: '#efe3d1', dark: '#d6c3a8', tie: '#efe3d1', tieDark: '#bfa682', style: 'bow',   pattern: 'ribbonOnly' },
+        { id: 'w-korean',    base: '#f8f2ea', mid: '#ece1d2', dark: '#cbb9a2', tie: '#8d5b8c', tieDark: '#5f375e', style: 'bow',   pattern: 'pleat' },
+        { id: 'w-twotoned',  base: '#a3b39a', mid: '#7e9176', dark: '#485942', tie: '#c99b63', tieDark: '#8b6333', style: 'bow',   pattern: 'twotoned' },
+        { id: 'w-snowmesh',  base: '#fae2ea', mid: '#f2cad8', dark: '#d99db2', tie: '#e6b85c', tieDark: '#b38328', style: 'band',  pattern: 'mesh' },
+        { id: 'w-embossed',  base: '#f5989b', mid: '#e8767d', dark: '#c24d56', tie: '#d95b63', tieDark: '#993038', style: 'bow',   pattern: 'emboss' },
+        { id: 'w-cotton',    base: '#e4d8ee', mid: '#cbb9dc', dark: '#9b83b3', tie: '#9876b5', tieDark: '#694a85', style: 'bow',   pattern: 'tulle' }
+      ];
+
+      defs.forEach(d => {
+        const bg = makeCanvas();
+        const fg = makeCanvas();
+
+        if (d.pattern === 'ribbonOnly') {
+          // Pure foreground bow with no opaque backing paper
+          drawBow(fg.g, W / 2, H * 0.68, d.tie, d.tieDark, 1.35, 'bow');
+          wrapperBgCache.set(d.id, bg.c);
+          spriteCache.set(d.id, fg.c);
+          return;
+        }
+
+        // ---- 1. BACK WRAPPER LAYER (Behind flowers) ----
+        bg.g.save();
+        bg.g.beginPath();
+        if (d.pattern === 'tulle') {
+          bg.g.moveTo(W * 0.14, H * 0.24);
+          for (let i = 0; i <= 6; i++) {
+            const px = W * (0.14 + i * 0.12);
+            const py = H * (i % 2 === 0 ? 0.14 : 0.21);
+            bg.g.quadraticCurveTo(px - 10, py - 10, px, py);
+          }
+          bg.g.lineTo(W * 0.86, H * 0.24);
+          bg.g.quadraticCurveTo(W * 0.72, H * 0.62, W * 0.58, H * 0.78);
+          bg.g.lineTo(W * 0.65, H * 0.96);
+          bg.g.quadraticCurveTo(W * 0.5, H * 0.99, W * 0.35, H * 0.96);
+          bg.g.lineTo(W * 0.42, H * 0.78);
+          bg.g.quadraticCurveTo(W * 0.28, H * 0.62, W * 0.14, H * 0.24);
+        } else {
+          bg.g.moveTo(W * 0.5, H * 0.05);
+          bg.g.lineTo(W * 0.88, H * 0.30);
+          bg.g.lineTo(W * 0.58, H * 0.78);
+          bg.g.lineTo(W * 0.64, H * 0.96);
+          bg.g.quadraticCurveTo(W * 0.5, H * 0.99, W * 0.36, H * 0.96);
+          bg.g.lineTo(W * 0.42, H * 0.78);
+          bg.g.lineTo(W * 0.12, H * 0.30);
+        }
+        bg.g.closePath();
+        bg.g.clip();
+        addPaperWash(bg.g, d.mid, d.dark, d.base, 0.32);
+
+        if (d.pattern === 'news') {
+          bg.g.strokeStyle = 'rgba(75,58,38,0.28)';
+          bg.g.lineWidth = 1.6;
+          for (let y = 30; y < H; y += 9) {
+            bg.g.beginPath();
+            bg.g.moveTo(36, y); bg.g.lineTo(W * 0.45, y - 6);
+            bg.g.moveTo(W * 0.52, y + 4); bg.g.lineTo(W - 36, y - 2);
+            bg.g.stroke();
+          }
+        } else if (d.pattern === 'twotoned') {
+          bg.g.fillStyle = '#3b4b38';
+          bg.g.beginPath();
+          bg.g.moveTo(W * 0.5, H * 0.05);
+          bg.g.lineTo(W * 0.78, H * 0.34);
+          bg.g.lineTo(W * 0.5, H * 0.66);
+          bg.g.lineTo(W * 0.22, H * 0.34);
+          bg.g.closePath();
+          bg.g.fill();
+          bg.g.fillStyle = 'rgba(255,255,255,0.45)';
+          for (let x = 90; x < 230; x += 18) {
+            for (let y = 50; y < 220; y += 18) {
+              bg.g.beginPath(); bg.g.arc(x, y, 2, 0, Math.PI * 2); bg.g.fill();
+            }
+          }
+        } else if (d.pattern === 'mesh') {
+          bg.g.strokeStyle = 'rgba(255,255,255,0.45)';
+          bg.g.lineWidth = 1;
+          for (let i = -H; i < W + H; i += 12) {
+            bg.g.beginPath(); bg.g.moveTo(i, 0); bg.g.lineTo(i + H * 0.6, H); bg.g.stroke();
+            bg.g.beginPath(); bg.g.moveTo(i, 0); bg.g.lineTo(i - H * 0.6, H); bg.g.stroke();
+          }
+        } else if (d.pattern === 'emboss') {
+          bg.g.strokeStyle = 'rgba(255,235,235,0.38)';
+          bg.g.lineWidth = 1.8;
+          for (let x = 60; x < 270; x += 38) {
+            for (let y = 50; y < 310; y += 38) {
+              bg.g.beginPath(); bg.g.arc(x, y, 10, 0, Math.PI * 2); bg.g.stroke();
+              bg.g.beginPath(); bg.g.arc(x, y, 4, 0, Math.PI * 2); bg.g.stroke();
+            }
+          }
+        }
+        bg.g.restore();
+        bg.g.strokeStyle = d.dark;
+        bg.g.globalAlpha = 0.45;
+        bg.g.lineWidth = 1.6;
+        bg.g.stroke();
+        bg.g.globalAlpha = 1;
+
+        // ---- 2. FRONT WRAPPER FLAP / POCKET (In front of flower stems) ----
+        fg.g.save();
+        fg.g.beginPath();
+        fg.g.moveTo(W * 0.14, H * 0.46);
+        fg.g.quadraticCurveTo(W * 0.34, H * 0.56, W * 0.5, H * 0.68);
+        fg.g.quadraticCurveTo(W * 0.66, H * 0.56, W * 0.86, H * 0.46);
+        fg.g.lineTo(W * 0.59, H * 0.78);
+        fg.g.lineTo(W * 0.65, H * 0.96);
+        fg.g.quadraticCurveTo(W * 0.5, H * 0.99, W * 0.35, H * 0.96);
+        fg.g.lineTo(W * 0.41, H * 0.78);
+        fg.g.closePath();
+        fg.g.clip();
+        addPaperWash(fg.g, d.base, d.dark, d.base, 0.28);
+
+        if (d.pattern === 'mesh') {
+          fg.g.strokeStyle = 'rgba(255,255,255,0.5)';
+          fg.g.lineWidth = 1;
+          for (let i = -H; i < W + H; i += 10) {
+            fg.g.beginPath(); fg.g.moveTo(i, 0); fg.g.lineTo(i + H * 0.5, H); fg.g.stroke();
+            fg.g.beginPath(); fg.g.moveTo(i, 0); fg.g.lineTo(i - H * 0.5, H); fg.g.stroke();
+          }
+        } else if (d.pattern === 'burlap') {
+          fg.g.strokeStyle = 'rgba(90,60,30,0.18)';
+          fg.g.lineWidth = 1;
+          for (let i = 0; i < W; i += 6) {
+            fg.g.beginPath(); fg.g.moveTo(i, H * 0.4); fg.g.lineTo(i, H); fg.g.stroke();
+          }
+          for (let j = H * 0.4; j < H; j += 6) {
+            fg.g.beginPath(); fg.g.moveTo(0, j); fg.g.lineTo(W, j); fg.g.stroke();
+          }
+        }
+        fg.g.restore();
+
+        // Crisp front flap fold line
+        fg.g.strokeStyle = d.dark;
+        fg.g.globalAlpha = 0.55;
+        fg.g.lineWidth = 1.6;
+        fg.g.beginPath();
+        fg.g.moveTo(W * 0.14, H * 0.46);
+        fg.g.quadraticCurveTo(W * 0.34, H * 0.56, W * 0.5, H * 0.68);
+        fg.g.quadraticCurveTo(W * 0.66, H * 0.56, W * 0.86, H * 0.46);
+        fg.g.stroke();
+        fg.g.globalAlpha = 1;
+
+        // Optional Kraft/Burlap hang tag
+        if (d.pattern === 'burlap') {
+          fg.g.save();
+          fg.g.translate(W * 0.58, H * 0.81);
+          fg.g.rotate(0.28);
+          fg.g.fillStyle = '#f3e7ce';
+          fg.g.strokeStyle = '#9c7c52';
+          fg.g.lineWidth = 1.4;
+          fg.g.beginPath();
+          fg.g.roundRect(-14, -20, 28, 38, 4);
+          fg.g.fill(); fg.g.stroke();
+          fg.g.restore();
+        }
+
+        // Tie / Ribbon / Band at wrapper waist
+        if (d.style === 'band') {
+          fg.g.fillStyle = d.tie;
+          fg.g.strokeStyle = d.tieDark;
+          fg.g.lineWidth = 1.4;
+          fg.g.beginPath();
+          fg.g.roundRect(W * 0.40, H * 0.76, W * 0.20, 12, 5);
+          fg.g.fill(); fg.g.stroke();
+        } else {
+          drawBow(fg.g, W / 2, H * 0.78, d.tie, d.tieDark, 0.95, d.style);
+        }
+
+        wrapperBgCache.set(d.id, bg.c);
+        spriteCache.set(d.id, fg.c);
+      });
+    }
+
+    function sliceSpriteFromSheet(sheetImg, item, isWhiteSheet, targetMap = spriteCache, isTransparentPng = false) {
+      const [rx, ry, rw, rh] = item.rect;
+      const sx = Math.floor(sheetImg.width * rx);
+      const sy = Math.floor(sheetImg.height * ry);
+      const sw = Math.max(10, Math.floor(sheetImg.width * rw));
+      const sh = Math.max(10, Math.floor(sheetImg.height * rh));
+
+      const c = document.createElement('canvas');
+      c.width = sw;
+      c.height = sh;
+      const g = c.getContext('2d');
+      g.drawImage(sheetImg, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      if (!isTransparentPng) {
+        try {
+          const data = g.getImageData(0, 0, sw, sh);
+          const px = data.data;
+          const refR = isWhiteSheet ? 255 : px[0];
+          const refG = isWhiteSheet ? 255 : px[1];
+          const refB = isWhiteSheet ? 255 : px[2];
+          const hardTol = isWhiteSheet ? 26 : 28;
+          const softTol = isWhiteSheet ? 44 : 46;
+
+          // Border-seeded flood fill to protect light interior petals & paper highlights
+          const visited = new Uint8Array(sw * sh);
+          const queue = [];
+
+          function colorDist(idx) {
+            const dr = px[idx] - refR;
+            const dg = px[idx + 1] - refG;
+            const db = px[idx + 2] - refB;
+            return Math.sqrt(dr * dr + dg * dg + db * db);
+          }
+
+          function pushIfBg(x, y) {
+            if (x < 0 || x >= sw || y < 0 || y >= sh) return;
+            const p = y * sw + x;
+            if (visited[p]) return;
+            const idx = p * 4;
+            const d = colorDist(idx);
+            if (d <= softTol) {
+              visited[p] = 1;
+              queue.push(p);
+            }
+          }
+
+          for (let x = 0; x < sw; x++) {
+            pushIfBg(x, 0);
+            pushIfBg(x, sh - 1);
+          }
+          for (let y = 0; y < sh; y++) {
+            pushIfBg(0, y);
+            pushIfBg(sw - 1, y);
+          }
+
+          let head = 0;
+          while (head < queue.length) {
+            const p = queue[head++];
+            const x = p % sw;
+            const y = (p - x) / sw;
+            const idx = p * 4;
+            const d = colorDist(idx);
+
+            if (d <= hardTol) {
+              px[idx + 3] = 0;
+            } else {
+              // Soft feathering along watercolor edges
+              const alphaScale = (d - hardTol) / (softTol - hardTol);
+              px[idx + 3] = Math.round(px[idx + 3] * alphaScale);
+            }
+
+            pushIfBg(x + 1, y);
+            pushIfBg(x - 1, y);
+            pushIfBg(x, y + 1);
+            pushIfBg(x, y - 1);
+          }
+
+          g.putImageData(data, 0, 0);
+        } catch (e) {
+          // Cross-origin fallback: leave slice intact
+        }
+      }
+
+      targetMap.set(item.id, c);
+
+      // Automatically split single-sheet flower/filler PNGs by pixel color:
+      // Green pixels (g > r + 10 && g > b + 10) -> stemCache (stems & leaves)
+      // All other non-transparent pixels        -> petalCache (flower head & petals)
+      if (targetMap === spriteCache && !item.id.startsWith('w-')) {
+        try {
+          const stemC = document.createElement('canvas');
+          stemC.width = sw;
+          stemC.height = sh;
+          const sg = stemC.getContext('2d');
+          const stemData = sg.createImageData(sw, sh);
+
+          const headC = document.createElement('canvas');
+          headC.width = sw;
+          headC.height = sh;
+          const hg = headC.getContext('2d');
+          const headData = hg.createImageData(sw, sh);
+
+          const srcData = g.getImageData(0, 0, sw, sh).data;
+          const sp = stemData.data;
+          const hp = headData.data;
+
+          for (let i = 0; i < srcData.length; i += 4) {
+            const a = srcData[i + 3];
+            if (a === 0) continue;
+            const r = srcData[i];
+            const gr = srcData[i + 1];
+            const b = srcData[i + 2];
+
+            if (gr > r + 10 && gr > b + 10) {
+              sp[i] = r; sp[i + 1] = gr; sp[i + 2] = b; sp[i + 3] = a;
+            } else {
+              hp[i] = r; hp[i + 1] = gr; hp[i + 2] = b; hp[i + 3] = a;
+            }
+          }
+
+          sg.putImageData(stemData, 0, 0);
+          hg.putImageData(headData, 0, 0);
+          stemCache.set(item.id, stemC);
+          petalCache.set(item.id, headC);
+        } catch (err) {
+          // Cross-origin fallback: leave spriteCache intact
+        }
+      }
+
+      // Clear cached tints for this item if sheet was reloaded
+      for (const k of tintedCache.keys()) {
+        if (k.startsWith(item.id + '|')) tintedCache.delete(k);
+      }
+    }
+
+    function sliceAllForSheet(sheetName, img, isTransparentPng = false) {
+      if (sheetName === '4.jpg' || sheetName === 'wrapper-bg') {
+        WRAPPERS.forEach(item => sliceSpriteFromSheet(img, item, true, wrapperBgCache, isTransparentPng));
+      } else if (sheetName === 'wrapper-fg') {
+        WRAPPERS.forEach(item => sliceSpriteFromSheet(img, item, true, spriteCache, isTransparentPng));
+      } else if (sheetName === 'petals-1') {
+        FLOWERS.forEach(item => sliceSpriteFromSheet(img, item, false, petalCache, isTransparentPng));
+      } else if (sheetName === 'petals-2') {
+        FILLERS.forEach(item => sliceSpriteFromSheet(img, item, false, petalCache, isTransparentPng));
+      } else if (sheetName === 'stems-1') {
+        FLOWERS.forEach(item => sliceSpriteFromSheet(img, item, false, stemCache, isTransparentPng));
+      } else if (sheetName === 'stems-2') {
+        FILLERS.forEach(item => sliceSpriteFromSheet(img, item, false, stemCache, isTransparentPng));
+      } else {
+        const isWhite = sheetName === '3.jpg';
+        [...WRAPPERS, ...FLOWERS, ...FILLERS]
+          .filter(i => i.sheet === sheetName)
+          .forEach(item => sliceSpriteFromSheet(img, item, isWhite, spriteCache, isTransparentPng));
+      }
+      missingSheets.delete(sheetName);
+      uploadedSheetKeys.add(sheetName);
+      checkAndLockAssets();
+      renderLeftPanel();
+      requestRender();
+    }
+
+    function checkAndLockAssets() {
+      if (assetsLocked) return;
+      const pngSet = ['wrapper-fg', 'wrapper-bg', 'petals-1', 'stems-1', 'petals-2', 'stems-2'];
+      const jpgSet = ['1.jpg', '2.jpg', '3.jpg', '4.jpg'];
+      const hasAllPng = pngSet.every(k => uploadedSheetKeys.has(k));
+      const hasAllJpg = jpgSet.every(k => uploadedSheetKeys.has(k));
+
+      if (hasAllPng || hasAllJpg) {
+        assetsLocked = true;
+        const input = document.getElementById('artSheetInput');
+        if (input) input.disabled = true;
+        const wrap = document.getElementById('loadArtSheetsWrap');
+        if (wrap) wrap.classList.add('hidden');
+        showToast('All art sheets loaded — assets locked!');
+      }
+    }
+
+function preloadSheets() {
+  const pngSheets = [
+    ['1.png', 'wrapper-fg'],
+    ['2.png', 'wrapper-bg'],
+    ['3.png', 'petals-1'],
+    ['4.png', 'petals-2'],
+    ['5.png', 'stems-1'],
+    ['6.png', 'stems-2']
+  ];
+
+  pngSheets.forEach(([file, sheetKey]) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      loadedSheets.set(file, img);
+      sliceAllForSheet(sheetKey, img, true);
+    };
+    img.onerror = () => {
+      missingSheets.add(file);
+    };
+    img.src = file;
+  });
+
+  ['1.jpg', '2.jpg', '3.jpg', '4.jpg'].forEach(name => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (uploadedSheetKeys.size > 0) return;
+      loadedSheets.set(name, img);
+      sliceAllForSheet(name, img, false);
+    };
+    img.onerror = () => {
+      missingSheets.add(name);
+    };
+    img.src = name;
+  });
+}
+
+    document.getElementById('artSheetInput')?.addEventListener('change', (e) => {
+      if (assetsLocked) return;
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const fname = file.name.toLowerCase();
+            const isPng = fname.endsWith('.png');
+            const numMatch = fname.match(/(?:^|\D)([1-6])(?:\D|$)/);
+            const num = numMatch ? numMatch[1] : null;
+
+            if (isPng && num === '1') sliceAllForSheet('wrapper-fg', img, true);
+            else if (isPng && num === '2') sliceAllForSheet('wrapper-bg', img, true);
+            else if (isPng && num === '3') sliceAllForSheet('petals-1', img, true);
+            else if (isPng && num === '5') sliceAllForSheet('stems-1', img, true);
+            else if (isPng && num === '4') sliceAllForSheet('petals-2', img, true);
+            else if (isPng && num === '6') sliceAllForSheet('stems-2', img, true);
+            else if (fname.includes('petal') && fname.includes('2')) sliceAllForSheet('petals-2', img, isPng);
+            else if (fname.includes('petal')) sliceAllForSheet('petals-1', img, isPng);
+            else if ((fname.includes('stem') || fname.includes('leav') || fname.includes('leaf')) && fname.includes('2')) sliceAllForSheet('stems-2', img, isPng);
+            else if (fname.includes('stem') || fname.includes('leav') || fname.includes('leaf')) sliceAllForSheet('stems-1', img, isPng);
+            else if (fname.includes('4') || fname.includes('back') || fname.includes('bg')) sliceAllForSheet('4.jpg', img, isPng);
+            else if (fname.includes('3') || fname.includes('front') || fname.includes('fg') || fname.includes('fore')) sliceAllForSheet('3.jpg', img, isPng);
+            else if (fname.includes('2') || fname.includes('filler')) sliceAllForSheet('2.jpg', img, isPng);
+            else sliceAllForSheet('1.jpg', img, isPng);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      if (files.length && !assetsLocked) showToast(`Loaded ${files.length} art sheet(s)`);
+    });
+      if (files.length) showToast(`Loaded ${files.length} art sheet(s)`);
+    });
+
+    /*************************************************************************
+     * 5. LEFT PANEL & SLIDING TABS
+     *************************************************************************/
+    function updateTabIndicator(tabName) {
+      const bar = document.getElementById('tabBar');
+      const indicator = document.getElementById('tabIndicator');
+      if (!bar || !indicator) return;
+      const idx = tabName === 'wrappers' ? 0 : tabName === 'flowers' ? 1 : 2;
+      const btns = bar.querySelectorAll('.tab-btn');
+      btns.forEach((b, i) => {
+        if (i === idx) {
+          b.classList.add('text-white');
+          b.classList.remove('text-[#3b5743]');
+        } else {
+          b.classList.remove('text-white');
+          b.classList.add('text-[#3b5743]');
+        }
+      });
+      indicator.style.transform = `translateX(${idx * 100}%)`;
+    }
+
+    function renderLeftPanel() {
+      const grid = document.getElementById('assetGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const list = state.activeTab === 'wrappers' ? WRAPPERS : state.activeTab === 'flowers' ? FLOWERS : FILLERS;
+
+      list.forEach(item => {
+        const card = document.createElement('button');
+        card.className = 'group flex flex-col items-center p-2 lg:p-1.5 rounded-xl border border-[#e4ece5] hover:border-[#4a6b53] bg-[#f9fbf9] hover:bg-[#eef4ef] transition text-center';
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'w-full aspect-square flex items-center justify-center rounded-lg bg-white overflow-hidden mb-1.5 lg:mb-1 border border-[#edf2ee]';
+
+        const sprite = spriteCache.get(item.id);
+        const bgSprite = item.id.startsWith('w-') ? wrapperBgCache.get(item.id) : null;
+        const pSprite = petalCache.get(item.id);
+        const sSprite = stemCache.get(item.id);
+        if (sprite || bgSprite || pSprite || sSprite) {
+          const ref = bgSprite || pSprite || sSprite || sprite;
+          const thumb = document.createElement('canvas');
+          thumb.width = 96;
+          thumb.height = 96;
+          const tg = thumb.getContext('2d');
+          const scale = Math.min(84 / ref.width, 84 / ref.height);
+          const dw = ref.width * scale, dh = ref.height * scale;
+          const dx = (96 - dw) / 2, dy = (96 - dh) / 2;
+          // Composite complete wrapper (background + foreground) or flower (stem + petals) in the left panel
+          if (bgSprite) tg.drawImage(bgSprite, dx, dy, dw, dh);
+          if (sSprite || pSprite) {
+            if (sSprite) tg.drawImage(sSprite, dx, dy, dw, dh);
+            if (pSprite) tg.drawImage(pSprite, dx, dy, dw, dh);
+          } else if (sprite) {
+            tg.drawImage(sprite, dx, dy, dw, dh);
+          }
+          thumb.className = 'w-full h-full object-contain';
+          thumbWrap.appendChild(thumb);
+        } else {
+          const ph = document.createElement('span');
+          ph.className = 'text-[10px] text-[#5e7463] px-1';
+          ph.textContent = item.name;
+          thumbWrap.appendChild(ph);
+        }
+
+        const label = document.createElement('span');
+        label.className = 'text-[11px] lg:text-[10px] font-medium text-[#2d4434] leading-tight line-clamp-1';
+        label.textContent = item.name;
+
+        card.appendChild(thumbWrap);
+        card.appendChild(label);
+        card.addEventListener('click', () => addItemToStage(item));
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        updateTabIndicator(state.activeTab);
+        renderLeftPanel();
+      });
+    });
+
+    // Mini color target buttons (BG / Wrapper / Flower) with sliding indicator
+    function updateColorTargetIndicator(target) {
+      const group = document.getElementById('colorTargetGroup');
+      const indicator = document.getElementById('colorTargetIndicator');
+      if (!group || !indicator) return;
+      const idx = target === 'background' ? 0 : target === 'wrapper' ? 1 : 2;
+      group.querySelectorAll('.color-target-btn').forEach((b, i) => {
+        b.classList.toggle('text-white', i === idx);
+        b.classList.toggle('text-[#3b5743]', i !== idx);
+      });
+      indicator.style.transform = `translateX(${idx * 100}%)`;
+    }
+
+    document.querySelectorAll('.color-target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const targetInput = document.getElementById('colorTarget');
+        if (targetInput) targetInput.value = target;
+        updateColorTargetIndicator(target);
+        syncTintSliderToTarget();
+      });
+    });
+
+    /*************************************************************************
+     * 6. STAGE, ISOLATED WRAPPER POCKET CLIPPING & LAYERING
+     *************************************************************************/
+    function addItemToStage(item) {
+      if (!stageCanvas) return;
+      pushHistory();
+      const cw = stageCanvas.width, ch = stageCanvas.height;
+      const isWrapper = item.id.startsWith('w-');
+
+      if (isWrapper) {
+        const existingIdx = state.layers.findIndex(l => l.type === 'wrapper');
+        if (existingIdx !== -1) state.layers.splice(existingIdx, 1);
+      }
+
+      const layer = {
+        uid: nextUid++,
+        id: item.id,
+        name: item.name,
+        type: isWrapper ? 'wrapper' : item.id.startsWith('fl-') ? 'filler' : 'flower',
+        x: cw / 2 + (isWrapper ? 0 : (Math.random() - 0.5) * 80),
+        y: isWrapper ? ch * 0.63 : ch * 0.42 + (Math.random() - 0.5) * 40,
+        scale: isWrapper ? 1.15 : 0.9,
+        rotation: isWrapper ? 0 : (Math.random() - 0.5) * 0.35,
+        flipX: false,
+        opacity: 1,
+        tint: null,
+        tintStrength: 0.35
+      };
+
+      if (isWrapper) state.layers.unshift(layer);
+      else state.layers.push(layer);
+
+      state.selectedUid = layer.uid;
+      syncRightPanel();
+      requestRender();
+    }
+
+    function resizeCanvas() {
+      if (!stageCanvas) return;
+      const rect = stageCanvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const prevW = stageCanvas.width || rect.width;
+      const prevH = stageCanvas.height || rect.height;
+      stageCanvas.width = rect.width;
+      stageCanvas.height = rect.height;
+      state.layers.forEach(l => {
+        l.x = (l.x / prevW) * rect.width;
+        l.y = (l.y / prevH) * rect.height;
+      });
+      requestRender();
+    }
+
+    function getLayerDims(layer) {
+      const sprite = spriteCache.get(layer.id) || petalCache.get(layer.id) || stemCache.get(layer.id);
+      if (!sprite) return { w: 120 * layer.scale, h: 150 * layer.scale };
+      const base = layer.type === 'wrapper' ? 250 : 185;
+      const s = base / Math.max(sprite.width, sprite.height);
+      return { w: sprite.width * s * layer.scale, h: sprite.height * s * layer.scale };
+    }
+
+    /**
+     * Draws a single flower/filler layer ('stem', 'petals', or 'full' fallback),
+     * or the separate background (4.jpg) / foreground (3.jpg) canvas of a wrapper.
+     */
+    function drawLayer(ctx, layer, part = 'full') {
+      const { w, h } = getLayerDims(layer);
+      const isWrapper = layer.type === 'wrapper';
+      let sprite;
+      if (isWrapper) {
+        sprite = getTintedSprite(layer, part === 'back' ? 'bg' : 'fg');
+      } else if (part === 'stem') {
+        sprite = getTintedSprite(layer, 'stem');
+      } else if (part === 'petals') {
+        sprite = getTintedSprite(layer, 'petals');
+      } else {
+        sprite = getTintedSprite(layer, 'fg');
+      }
+      ctx.save();
+      ctx.translate(layer.x, layer.y);
+      ctx.rotate(layer.rotation);
+      if (layer.flipX) ctx.scale(-1, 1);
+      ctx.globalAlpha = layer.opacity;
+
+      if (sprite) {
+        if (isWrapper && part === 'front') {
+          const asset = getAssetById(layer.id);
+          if (asset?.frontAlpha && asset.frontAlpha < 1) {
+            ctx.globalAlpha = layer.opacity * asset.frontAlpha;
+          }
+        }
+        ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
+      } else if (part === 'full') {
+        ctx.fillStyle = isWrapper ? '#c5d6c8' : '#7ea186';
+        ctx.strokeStyle = '#2d4434';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#1f2d23';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(layer.name, 0, 4);
+      }
+      ctx.restore();
+    }
+
+    function drawSelectionHandles(ctx, layer) {
+      const { w, h } = getLayerDims(layer);
+      ctx.save();
+      ctx.translate(layer.x, layer.y);
+      ctx.rotate(layer.rotation);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#4a6b53';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+      ctx.setLineDash([]);
+      // Resize & Rotate handle (bottom-right) - larger hit target & clearer ring
+      ctx.fillStyle = 'rgba(74, 107, 83, 0.2)';
+      ctx.beginPath();
+      ctx.arc(w / 2 + 4, h / 2 + 4, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4a6b53';
+      ctx.beginPath();
+      ctx.arc(w / 2 + 4, h / 2 + 4, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderStage(targetCtx = stageCtx, opts = { exportTransparent: false, isExport: false }) {
+      if (!targetCtx || !stageCanvas) return;
+      const cw = stageCanvas.width, ch = stageCanvas.height;
+      targetCtx.clearRect(0, 0, cw, ch);
+
+      if (!opts.exportTransparent) {
+        targetCtx.fillStyle = state.bgColor;
+        targetCtx.fillRect(0, 0, cw, ch);
+        if (paperPattern) {
+          targetCtx.save();
+          targetCtx.globalAlpha = 0.85;
+          targetCtx.fillStyle = targetCtx.createPattern(paperPattern, 'repeat');
+          targetCtx.fillRect(0, 0, cw, ch);
+          targetCtx.restore();
+        }
+      }
+
+      const wrapperLayer = state.layers.find(l => l.type === 'wrapper') || null;
+      const wrapperAsset = wrapperLayer ? getAssetById(wrapperLayer.id) : null;
+      const skipClipping = !!(wrapperAsset && wrapperAsset.isForegroundBow);
+      const stemLayers = state.layers.filter(l => l.type !== 'wrapper');
+
+      // 1. Wrapper BACK layer (behind flowers)
+      if (wrapperLayer && !skipClipping) drawLayer(targetCtx, wrapperLayer, 'back');
+
+      // 2. Stem & leaf layers (and any single-sheet fallback flowers):
+      //    Skip clipping entirely for the Ribbon wrapper so nothing is cut off.
+      if (wrapperLayer && !skipClipping && stemLayers.length > 0) {
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = cw;
+        maskCanvas.height = ch;
+        const mg = maskCanvas.getContext('2d');
+
+        // Draw wrapper silhouette (both back & front PNG layers) at its stationary canvas position
+        drawLayer(mg, wrapperLayer, 'back');
+        drawLayer(mg, wrapperLayer, 'front');
+
+        // Detect widest left-most and right-most opaque pixels of the wrapper
+        let leftCornerY = Math.round(ch * 0.5);
+        let rightCornerY = Math.round(ch * 0.5);
+        try {
+          const mData = mg.getImageData(0, 0, cw, ch).data;
+          let minX = cw;
+          let maxX = -1;
+          for (let y = 0; y < ch; y++) {
+            const rowOffset = y * cw * 4;
+            for (let x = 0; x < cw; x++) {
+              if (mData[rowOffset + x * 4 + 3] > 20) {
+                if (x < minX) {
+                  minX = x;
+                  leftCornerY = y;
+                }
+                if (x > maxX) {
+                  maxX = x;
+                  rightCornerY = y;
+                }
+              }
+            }
+          }
+        } catch (err) {
+          // Cross-origin fallback keeps default rim line
+        }
+
+        // Keep opaque wrapper pixels solid white below the rim
+        mg.globalCompositeOperation = 'source-in';
+        mg.fillStyle = '#ffffff';
+        mg.fillRect(0, 0, cw, ch);
+
+        // Open up 100% full canvas width above the line connecting (0, leftCornerY) and (cw, rightCornerY)
+        mg.globalCompositeOperation = 'source-over';
+        mg.fillStyle = '#ffffff';
+        mg.beginPath();
+        mg.moveTo(0, 0);
+        mg.lineTo(cw, 0);
+        mg.lineTo(cw, rightCornerY);
+        mg.lineTo(0, leftCornerY);
+        mg.closePath();
+        mg.fill();
+
+        const flowersCanvas = document.createElement('canvas');
+        flowersCanvas.width = cw;
+        flowersCanvas.height = ch;
+        const fg = flowersCanvas.getContext('2d');
+        // Render each flower's stem AND petals together in exact stack order
+        // so moving a flower on top brings its stem on top of lower flowers too.
+        stemLayers.forEach(layer => {
+          if (stemCache.has(layer.id) || petalCache.has(layer.id)) {
+            if (stemCache.has(layer.id)) {
+              fg.clearRect(0, 0, cw, ch);
+              drawLayer(fg, layer, 'stem');
+              fg.globalCompositeOperation = 'destination-in';
+              fg.drawImage(maskCanvas, 0, 0);
+              fg.globalCompositeOperation = 'source-over';
+              targetCtx.drawImage(flowersCanvas, 0, 0);
+            }
+            if (petalCache.has(layer.id)) {
+              drawLayer(targetCtx, layer, 'petals');
+            }
+          } else {
+            fg.clearRect(0, 0, cw, ch);
+            drawLayer(fg, layer, 'full');
+            fg.globalCompositeOperation = 'destination-in';
+            fg.drawImage(maskCanvas, 0, 0);
+            fg.globalCompositeOperation = 'source-over';
+            targetCtx.drawImage(flowersCanvas, 0, 0);
+          }
+        });
+      } else {
+        stemLayers.forEach(layer => {
+          if (stemCache.has(layer.id) || petalCache.has(layer.id)) {
+            if (stemCache.has(layer.id)) drawLayer(targetCtx, layer, 'stem');
+            if (petalCache.has(layer.id)) drawLayer(targetCtx, layer, 'petals');
+          } else {
+            drawLayer(targetCtx, layer, 'full');
+          }
+        });
+      }
+
+      // 3. Wrapper FRONT pocket layer (ALWAYS on top of stems)
+      if (wrapperLayer) drawLayer(targetCtx, wrapperLayer, 'front');
+
+      // 4. Selection handles on top for the currently selected layer
+      if (!opts.isExport && state.selectedUid !== null) {
+        const sel = state.layers.find(l => l.uid === state.selectedUid);
+        if (sel) drawSelectionHandles(targetCtx, sel);
+      }
+
+      // 5. Dedication text on solid-background export only (omitted if empty)
+      if (opts.isExport && !opts.exportTransparent) {
+        const fromText = (document.getElementById('fromInput')?.value || '').trim();
+        const toText = (document.getElementById('toInput')?.value || '').trim();
+        targetCtx.save();
+        targetCtx.fillStyle = isDarkColor(state.bgColor) ? '#ffffff' : '#2d4434';
+        targetCtx.font = 'italic 20px "Playfair Display", Georgia, serif';
+        targetCtx.textAlign = 'left';
+        if (fromText) targetCtx.fillText(`From: ${fromText}`, 20, 32);
+        if (toText) targetCtx.fillText(`To: ${toText}`, 20, ch - 20);
+        targetCtx.restore();
+      }
+    }
+
+    function requestRender() {
+      requestAnimationFrame(() => renderStage());
+    }
+
+    /*************************************************************************
+     * 7. POINTER INTERACTIONS (ONLY SELECTED LAYER CAN BE TRANSFORMED)
+     *************************************************************************/
+    function getPointerPos(e) {
+      const rect = stageCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top, clientX, clientY };
+    }
+
+    function hitTestLayer(layer, px, py) {
+      const dx = px - layer.x, dy = py - layer.y;
+      const cos = Math.cos(-layer.rotation), sin = Math.sin(-layer.rotation);
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+      const { w, h } = getLayerDims(layer);
+      return { lx, ly, w, h, inside: Math.abs(lx) <= w / 2 + 6 && Math.abs(ly) <= h / 2 + 6 };
+    }
+
+    function onStageDown(e) {
+      if (!stageCanvas) return;
+      const pos = getPointerPos(e);
+
+      if (state.eyedropperActive) {
+        pickColorAt(pos.x, pos.y);
+        toggleEyedropper(false);
+        return;
+      }
+
+      // Only the currently highlighted element in the Layers panel can be edited on the canvas
+      const sel = state.layers.find(l => l.uid === state.selectedUid);
+      if (!sel) return;
+
+      const hit = hitTestLayer(sel, pos.x, pos.y);
+      const distResize = Math.hypot(hit.lx - (hit.w / 2 + 4), hit.ly - (hit.h / 2 + 4));
+
+      // Corner handle both resizes AND rotates the highlighted layer (generous 28px hit radius)
+      if (distResize <= 28) {
+        if (e.cancelable) e.preventDefault();
+        pushHistory();
+        dragInfo = {
+          mode: 'resizeRotate',
+          layer: sel,
+          startDist: Math.max(20, Math.hypot(pos.x - sel.x, pos.y - sel.y)),
+          startScale: sel.scale,
+          startAngle: Math.atan2(pos.y - sel.y, pos.x - sel.x),
+          startRot: sel.rotation
+        };
+        return;
+      }
+      // Lock wrappers in place except the Ribbon wrapper (w-ribbon)
+      if (hit.inside && (sel.type !== 'wrapper' || sel.id === 'w-ribbon')) {
+        if (e.cancelable) e.preventDefault();
+        pushHistory();
+        dragInfo = { mode: 'move', layer: sel, offX: pos.x - sel.x, offY: pos.y - sel.y };
+        return;
+      }
+    }
+
+    function onStageMove(e) {
+      if (!stageCanvas) return;
+      const pos = getPointerPos(e);
+      if (state.eyedropperActive) {
+        updateEyedropperLoupe(pos.x, pos.y, pos.clientX, pos.clientY);
+        return;
+      }
+      if (!dragInfo) return;
+      e.preventDefault();
+      const l = dragInfo.layer;
+      if (dragInfo.mode === 'move') {
+        l.x = pos.x - dragInfo.offX;
+        l.y = pos.y - dragInfo.offY;
+      } else if (dragInfo.mode === 'resizeRotate') {
+        const d = Math.max(20, Math.hypot(pos.x - l.x, pos.y - l.y));
+        const a = Math.atan2(pos.y - l.y, pos.x - l.x);
+        l.scale = Math.max(0.25, Math.min(3.5, dragInfo.startScale * (d / dragInfo.startDist)));
+        l.rotation = dragInfo.startRot + (a - dragInfo.startAngle);
+      }
+      requestRender();
+    }
+
+    function onStageUp() { dragInfo = null; }
+
+    if (stageCanvas) {
+      stageCanvas.addEventListener('mousedown', onStageDown);
+      window.addEventListener('mousemove', onStageMove);
+      window.addEventListener('mouseup', onStageUp);
+      stageCanvas.addEventListener('touchstart', onStageDown, { passive: false });
+      window.addEventListener('touchmove', onStageMove, { passive: false });
+      window.addEventListener('touchend', onStageUp);
+    }
+
+    /*************************************************************************
+     * 8. RIGHT PANEL SYNC & LAYERING BUTTONS
+     *************************************************************************/
+    function syncRightPanel() {
+      const sel = state.layers.find(l => l.uid === state.selectedUid);
+      const asset = sel ? getAssetById(sel.id) : null;
+
+      const headerEl = document.getElementById('symbolismHeader');
+      const titleEl = document.getElementById('symbolismTitle');
+      const textEl = document.getElementById('symbolismText');
+      const tagEl = document.getElementById('selectedTypeTag');
+      const opacitySlider = document.getElementById('opacitySlider');
+      const opacityVal = document.getElementById('opacityValue');
+      const tintSlider = document.getElementById('tintStrengthSlider');
+      const tintVal = document.getElementById('tintVal');
+
+      if (headerEl) headerEl.textContent = 'Uhm, actually...☝️🤓';
+      if (sel && asset) {
+        if (titleEl) titleEl.textContent = asset.name;
+        if (textEl) textEl.textContent = sel.type === 'wrapper' ? 'Just for the vibes lang naman sila' : asset.symbolism;
+        if (tagEl) {
+          tagEl.textContent = sel.type.charAt(0).toUpperCase() + sel.type.slice(1);
+          tagEl.classList.remove('hidden');
+        }
+        if (opacitySlider) {
+          opacitySlider.disabled = false;
+          opacitySlider.value = Math.round(sel.opacity * 100);
+        }
+        if (opacityVal) opacityVal.textContent = Math.round(sel.opacity * 100) + '%';
+      } else {
+        if (titleEl) titleEl.textContent = 'Select a Flower';
+        if (textEl) textEl.textContent = 'I know you love learning about flowers, baby, so go ahead and click one from the left panel, and this will tell you what they symbolize! May side comments lang ko here and there hehe mwa';
+        if (tagEl) tagEl.classList.add('hidden');
+        if (opacitySlider) {
+          opacitySlider.disabled = true;
+          opacitySlider.value = 100;
+        }
+        if (opacityVal) opacityVal.textContent = '100%';
+      }
+      syncTintSliderToTarget();
+
+      // Sync Layers Panel
+      const layerCountEl = document.getElementById('layerCount');
+      const layersListEl = document.getElementById('layersList');
+      if (layerCountEl) {
+        const count = state.layers.length;
+        layerCountEl.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+      }
+      if (layersListEl) {
+        layersListEl.innerHTML = '';
+        if (state.layers.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'text-[11px] text-[#5e7463] text-center py-3';
+          empty.textContent = 'No layers yet. Add a wrapper or flower, baby!';
+          layersListEl.appendChild(empty);
+        } else {
+          [...state.layers].reverse().forEach((layer) => {
+            const isSelected = layer.uid === state.selectedUid;
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs border transition ${
+              isSelected
+                ? 'bg-[#4a6b53] text-white border-[#3b5743] shadow-sm'
+                : 'bg-white hover:bg-[#e6efe8] text-[#2d4434] border-[#d5e0d7]'
+            }`;
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'font-medium truncate pr-2';
+            nameSpan.textContent = layer.name;
+            const typeSpan = document.createElement('span');
+            typeSpan.className = `text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
+              isSelected ? 'bg-white/20 text-white' : 'bg-[#e6efe8] text-[#3b5743]'
+            }`;
+            typeSpan.textContent = layer.type.charAt(0).toUpperCase() + layer.type.slice(1);
+            row.appendChild(nameSpan);
+            row.appendChild(typeSpan);
+            row.addEventListener('click', () => {
+              state.selectedUid = layer.uid;
+              syncRightPanel();
+              requestRender();
+            });
+            layersListEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    document.getElementById('opacitySlider')?.addEventListener('input', (e) => {
+      const sel = state.layers.find(l => l.uid === state.selectedUid);
+      const val = Number(e.target.value);
+      const lbl = document.getElementById('opacityValue');
+      if (lbl) lbl.textContent = val + '%';
+      if (sel) { sel.opacity = val / 100; requestRender(); }
+    });
+
+    bindBtn('btnToTop', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      if (i > -1 && state.layers[i].type !== 'wrapper' && i < state.layers.length - 1) {
+        pushHistory();
+        state.layers.push(state.layers.splice(i, 1)[0]);
+        syncRightPanel(); requestRender();
+      }
+    });
+    bindBtn('btnToBottom', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      if (i > -1 && state.layers[i].type !== 'wrapper') {
+        const minIdx = state.layers.some(l => l.type === 'wrapper') ? 1 : 0;
+        if (i > minIdx) {
+          pushHistory();
+          const [item] = state.layers.splice(i, 1);
+          state.layers.splice(minIdx, 0, item);
+          syncRightPanel(); requestRender();
+        }
+      }
+    });
+    bindBtn('btnUp', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      if (i > -1 && state.layers[i].type !== 'wrapper' && i < state.layers.length - 1) {
+        pushHistory();
+        [state.layers[i], state.layers[i + 1]] = [state.layers[i + 1], state.layers[i]];
+        syncRightPanel(); requestRender();
+      }
+    });
+    bindBtn('btnDown', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      if (i > -1 && state.layers[i].type !== 'wrapper') {
+        const minIdx = state.layers.some(l => l.type === 'wrapper') ? 1 : 0;
+        if (i > minIdx) {
+          pushHistory();
+          [state.layers[i], state.layers[i - 1]] = [state.layers[i - 1], state.layers[i]];
+          syncRightPanel(); requestRender();
+        }
+      }
+    });
+    bindBtn('btnDuplicate', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      const sel = i > -1 ? state.layers[i] : null;
+      if (!sel || sel.type === 'wrapper') return showToast('Only flowers and fillers can be copied.');
+      pushHistory();
+      const copy = { ...sel, uid: nextUid++, x: sel.x + 24, y: sel.y + 18 };
+      state.layers.splice(i + 1, 0, copy);
+      state.selectedUid = copy.uid;
+      syncRightPanel(); requestRender();
+    });
+    bindBtn('btnFlip', () => {
+      const sel = state.layers.find(l => l.uid === state.selectedUid);
+      if (!sel) return showToast('Select a layer first.');
+      pushHistory();
+      sel.flipX = !sel.flipX;
+      requestRender();
+    });
+    bindBtn('btnDelete', () => {
+      const i = state.layers.findIndex(l => l.uid === state.selectedUid);
+      if (i === -1) return;
+      pushHistory();
+      state.layers.splice(i, 1);
+      state.selectedUid = state.layers.length ? state.layers[state.layers.length - 1].uid : null;
+      syncRightPanel();
+      requestRender();
+    });
+    bindBtn('clearAllBtn', () => {
+      if (state.layers.length === 0) return;
+      pushHistory();
+      state.layers = [];
+      state.selectedUid = null;
+      syncRightPanel();
+      requestRender();
+    });
+    bindBtn('undoBtn', performUndo);
+    bindBtn('redoBtn', performRedo);
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) performRedo();
+        else performUndo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        performRedo();
+      }
+    });
+
+    /*************************************************************************
+     * 9. COLOR WHEEL, PRESETS & EYEDROPPER
+     *************************************************************************/
+    function drawColorWheel() {
+      if (!wheelCanvas || !wheelCtx) return;
+      const cx = wheelCanvas.width / 2;
+      const cy = wheelCanvas.height / 2;
+      const r = Math.min(cx, cy) - 1;
+      for (let angle = 0; angle < 360; angle += 1) {
+        const start = ((angle - 1) * Math.PI) / 180;
+        const end = ((angle + 1) * Math.PI) / 180;
+        wheelCtx.beginPath();
+        wheelCtx.moveTo(cx, cy);
+        wheelCtx.arc(cx, cy, r, start, end);
+        wheelCtx.closePath();
+        const grad = wheelCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, `hsl(${angle}, 100%, 50%)`);
+        wheelCtx.fillStyle = grad;
+        wheelCtx.fill();
+      }
+    }
+
+    function getActiveTintTarget() {
+      const target = document.getElementById('colorTarget')?.value || 'background';
+      if (target === 'background') return { kind: 'background' };
+      if (target === 'wrapper') {
+        const w = state.layers.find(l => l.type === 'wrapper') || null;
+        return { kind: 'wrapper', layer: w };
+      }
+      const sel = state.layers.find(l => l.uid === state.selectedUid && l.type !== 'wrapper') || null;
+      return { kind: 'selected', layer: sel };
+    }
+
+    function syncTintSliderToTarget() {
+      const tintSlider = document.getElementById('tintStrengthSlider');
+      const tintLabel = document.getElementById('tintLabel');
+      const tintVal = document.getElementById('tintVal');
+      const prev = document.getElementById('colorPreview');
+      const hexIn = document.getElementById('hexInput');
+      const active = getActiveTintTarget();
+
+      if (active.kind === 'background') {
+        const pct = Math.round(typeof state.bgLightness === 'number' ? state.bgLightness : 50);
+        if (tintLabel) tintLabel.textContent = 'Lightness';
+        if (tintSlider) { tintSlider.disabled = false; tintSlider.value = pct; }
+        if (tintVal) tintVal.textContent = pct + '%';
+        const showHex = state.bgColor || '#f3f7f4';
+        if (prev) prev.style.background = showHex;
+        if (hexIn) hexIn.value = showHex.toUpperCase();
+        return;
+      }
+
+      if (tintLabel) tintLabel.textContent = 'Tint Strength';
+      if (active.layer) {
+        const pct = Math.round((typeof active.layer.tintStrength === 'number' ? active.layer.tintStrength : 0.35) * 100);
+        if (tintSlider) { tintSlider.disabled = false; tintSlider.value = pct; }
+        if (tintVal) tintVal.textContent = pct + '%';
+        if (active.layer.tint) {
+          if (prev) prev.style.background = active.layer.tint;
+          if (hexIn) hexIn.value = active.layer.tint.toUpperCase();
+        }
+      } else {
+        if (tintSlider) tintSlider.disabled = true;
+        if (tintVal) tintVal.textContent = '0%';
+      }
+    }
+
+    function applyColor(hex) {
+      const active = getActiveTintTarget();
+      const prev = document.getElementById('colorPreview');
+      const hexIn = document.getElementById('hexInput');
+      if (prev) prev.style.background = hex;
+      if (hexIn) hexIn.value = hex.toUpperCase();
+
+      if (active.kind === 'background') {
+        state.bgBaseColor = hex;
+        state.bgLightness = 50;
+        state.bgColor = hex;
+        state.bgTintColor = hex;
+        const tintSlider = document.getElementById('tintStrengthSlider');
+        const tintVal = document.getElementById('tintVal');
+        if (tintSlider) tintSlider.value = 50;
+        if (tintVal) tintVal.textContent = '50%';
+        syncDedicationContrast();
+      } else if (active.layer) {
+        active.layer.tint = hex;
+      }
+      requestRender();
+    }
+
+    let wheelDragging = false;
+    function pickFromWheelEvent(e) {
+      if (!wheelCanvas || !wheelCtx) return;
+      const rect = wheelCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = Math.max(0, Math.min(wheelCanvas.width - 1, Math.floor(((clientX - rect.left) / rect.width) * wheelCanvas.width)));
+      const y = Math.max(0, Math.min(wheelCanvas.height - 1, Math.floor(((clientY - rect.top) / rect.height) * wheelCanvas.height)));
+      const px = wheelCtx.getImageData(x, y, 1, 1).data;
+      if (px[3] > 0) applyColor(rgbToHex(px[0], px[1], px[2]));
+    }
+    wheelCanvas?.addEventListener('mousedown', (e) => { wheelDragging = true; pickFromWheelEvent(e); });
+    window.addEventListener('mousemove', (e) => { if (wheelDragging) pickFromWheelEvent(e); });
+    window.addEventListener('mouseup', () => { wheelDragging = false; });
+    wheelCanvas?.addEventListener('touchstart', (e) => { wheelDragging = true; pickFromWheelEvent(e); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (wheelDragging) pickFromWheelEvent(e); }, { passive: true });
+    window.addEventListener('touchend', () => { wheelDragging = false; });
+
+    document.getElementById('hexInput')?.addEventListener('change', (e) => {
+      if (/^#[0-9a-f]{6}$/i.test(e.target.value.trim())) applyColor(e.target.value.trim());
+    });
+
+    document.getElementById('tintStrengthSlider')?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      const tv = document.getElementById('tintVal');
+      if (tv) tv.textContent = val + '%';
+      const active = getActiveTintTarget();
+      if (active.kind === 'background') {
+        state.bgLightness = val;
+        const base = state.bgBaseColor || '#f3f7f4';
+        state.bgColor = adjustHexLightness(base, val);
+        const prev = document.getElementById('colorPreview');
+        const hexIn = document.getElementById('hexInput');
+        if (prev) prev.style.background = state.bgColor;
+        if (hexIn) hexIn.value = state.bgColor.toUpperCase();
+        syncDedicationContrast();
+      } else if (active.layer) {
+        active.layer.tintStrength = val / 100;
+      }
+      requestRender();
+    });
+
+    function renderPresetSwatches() {
+      const container = document.getElementById('presetSwatches');
+      if (!container) return;
+      container.innerHTML = '';
+      PRESET_COLORS.forEach(hex => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.title = hex.toUpperCase();
+        sw.className = 'w-6 h-6 rounded-full border border-[#c5d6c8] shadow-sm hover:scale-110 transition';
+        sw.style.background = hex;
+        sw.addEventListener('click', () => applyColor(hex));
+        container.appendChild(sw);
+      });
+    }
+
+    function toggleEyedropper(active) {
+      state.eyedropperActive = active;
+      const btn = document.getElementById('eyedropperBtn');
+      const loupe = document.getElementById('eyedropperLoupe');
+      if (stageCanvas) stageCanvas.classList.toggle('cursor-eyedropper', active);
+      if (btn) {
+        btn.classList.toggle('bg-[#4a6b53]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-[#e6efe8]', !active);
+        btn.classList.toggle('text-[#2d4434]', !active);
+      }
+      if (!active && loupe) loupe.classList.add('hidden');
+    }
+
+    function pickColorAt(x, y) {
+      if (!stageCanvas || !stageCtx) return;
+      const ix = Math.max(0, Math.min(stageCanvas.width - 1, Math.floor(x)));
+      const iy = Math.max(0, Math.min(stageCanvas.height - 1, Math.floor(y)));
+      try {
+        const px = stageCtx.getImageData(ix, iy, 1, 1).data;
+        const hex = rgbToHex(px[0], px[1], px[2]);
+        applyColor(hex);
+        showToast(`Picked ${hex}`);
+      } catch (err) {
+        showToast('Could not pick color from canvas.');
+      }
+    }
+
+    function updateEyedropperLoupe(x, y, clientX, clientY) {
+      const loupe = document.getElementById('eyedropperLoupe');
+      const lCanvas = document.getElementById('loupeCanvas');
+      const lSwatch = document.getElementById('loupeSwatch');
+      const lHex = document.getElementById('loupeHex');
+      if (!loupe || !lCanvas || !stageCanvas || !stageCtx) return;
+
+      loupe.classList.remove('hidden');
+      loupe.style.left = (clientX - 48) + 'px';
+      loupe.style.top = (clientY - 115) + 'px';
+
+      const lg = lCanvas.getContext('2d');
+      lg.imageSmoothingEnabled = false;
+      lg.clearRect(0, 0, lCanvas.width, lCanvas.height);
+
+      const sampleSize = 12;
+      const sx = Math.max(0, Math.min(stageCanvas.width - sampleSize, Math.floor(x - sampleSize / 2)));
+      const sy = Math.max(0, Math.min(stageCanvas.height - sampleSize, Math.floor(y - sampleSize / 2)));
+      try {
+        lg.drawImage(stageCanvas, sx, sy, sampleSize, sampleSize, 0, 0, lCanvas.width, lCanvas.height);
+        const px = stageCtx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+        const hex = rgbToHex(px[0], px[1], px[2]);
+        if (lSwatch) lSwatch.style.background = hex;
+        if (lHex) lHex.textContent = hex;
+      } catch (err) { /* Ignore cross-origin hover errors */ }
+    }
+
+    bindBtn('eyedropperBtn', () => toggleEyedropper(!state.eyedropperActive));
+
+    bindBtn('resetColorBtn', () => {
+      const active = getActiveTintTarget();
+      if (active.kind === 'background') {
+        state.bgColor = '#f3f7f4';
+        state.bgBaseColor = '#f3f7f4';
+        state.bgLightness = 50;
+        state.bgTintColor = null;
+        state.bgTintStrength = 0.35;
+        syncDedicationContrast();
+      } else if (active.layer) {
+        active.layer.tint = null;
+        active.layer.tintStrength = 0.35;
+      }
+      syncTintSliderToTarget();
+      requestRender();
+      showToast('Color reset');
+    });
+
+    /*************************************************************************
+     * 10. SHOP ICON EDITOR MODAL (CROP, ZOOM, ROTATE, UPLOAD)
+     *************************************************************************/
+    const iconModal = document.getElementById('iconModal');
+    const iconCropCanvas = document.getElementById('iconCropCanvas');
+    const iconCropCtx = iconCropCanvas ? iconCropCanvas.getContext('2d') : null;
+    const iconZoomSlider = document.getElementById('iconZoomSlider');
+    const iconRotateSlider = document.getElementById('iconRotateSlider');
+    const shopIconImg = document.getElementById('shopIconImg');
+    const iconState = { img: null, x: 0, y: 0, zoom: 1, rotation: 0, dragging: false, lastX: 0, lastY: 0 };
+
+    function drawIconCrop() {
+      if (!iconCropCanvas || !iconCropCtx) return;
+      const cw = iconCropCanvas.width, ch = iconCropCanvas.height;
+      iconCropCtx.clearRect(0, 0, cw, ch);
+      iconCropCtx.fillStyle = '#f3f7f4';
+      iconCropCtx.fillRect(0, 0, cw, ch);
+      if (!iconState.img) return;
+      iconCropCtx.save();
+      iconCropCtx.translate(cw / 2 + iconState.x, ch / 2 + iconState.y);
+      iconCropCtx.rotate((iconState.rotation * Math.PI) / 180);
+      const baseScale = Math.max(cw / iconState.img.width, ch / iconState.img.height);
+      const dw = iconState.img.width * baseScale * iconState.zoom;
+      const dh = iconState.img.height * baseScale * iconState.zoom;
+      iconCropCtx.drawImage(iconState.img, -dw / 2, -dh / 2, dw, dh);
+      iconCropCtx.restore();
+    }
+
+    function openIconModal() {
+      if (!iconModal) return;
+      iconModal.classList.remove('hidden'); iconModal.classList.add('flex');
+      iconState.x = 0; iconState.y = 0; iconState.zoom = 1; iconState.rotation = 0;
+      if (iconZoomSlider) iconZoomSlider.value = '1';
+      if (iconRotateSlider) iconRotateSlider.value = '0';
+      if (shopIconImg && shopIconImg.src) {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => { iconState.img = img; drawIconCrop(); };
+        img.onerror = drawIconCrop;
+        img.src = shopIconImg.src;
+      } else drawIconCrop();
+    }
+
+    function closeIconModal() {
+      if (!iconModal) return;
+      iconModal.classList.add('hidden'); iconModal.classList.remove('flex');
+    }
+
+    bindBtn('shopIconBtn', openIconModal);
+    bindBtn('closeIconModal', closeIconModal);
+    iconModal?.addEventListener('click', (e) => { if (e.target === iconModal) closeIconModal(); });
+    iconZoomSlider?.addEventListener('input', (e) => { iconState.zoom = parseFloat(e.target.value) || 1; drawIconCrop(); });
+    iconRotateSlider?.addEventListener('input', (e) => { iconState.rotation = parseFloat(e.target.value) || 0; drawIconCrop(); });
+
+    document.getElementById('iconFileInput')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          iconState.img = img; iconState.x = 0; iconState.y = 0; iconState.zoom = 1; iconState.rotation = 0;
+          if (iconZoomSlider) iconZoomSlider.value = '1';
+          if (iconRotateSlider) iconRotateSlider.value = '0';
+          drawIconCrop();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getIconPointer(e) { const t = e.touches ? e.touches[0] : e; return { x: t.clientX, y: t.clientY }; }
+    iconCropCanvas?.addEventListener('mousedown', (e) => { iconState.dragging = true; const p = getIconPointer(e); iconState.lastX = p.x; iconState.lastY = p.y; });
+    iconCropCanvas?.addEventListener('touchstart', (e) => { iconState.dragging = true; const p = getIconPointer(e); iconState.lastX = p.x; iconState.lastY = p.y; }, { passive: true });
+    window.addEventListener('mousemove', (e) => { if (!iconState.dragging) return; const p = getIconPointer(e); iconState.x += p.x - iconState.lastX; iconState.y += p.y - iconState.lastY; iconState.lastX = p.x; iconState.lastY = p.y; drawIconCrop(); });
+    window.addEventListener('touchmove', (e) => { if (!iconState.dragging) return; const p = getIconPointer(e); iconState.x += p.x - iconState.lastX; iconState.y += p.y - iconState.lastY; iconState.lastX = p.x; iconState.lastY = p.y; drawIconCrop(); }, { passive: true });
+    window.addEventListener('mouseup', () => { iconState.dragging = false; });
+    window.addEventListener('touchend', () => { iconState.dragging = false; });
+
+    bindBtn('saveIconBtn', () => {
+      if (!iconCropCanvas || !shopIconImg) return;
+      try {
+        shopIconImg.src = iconCropCanvas.toDataURL('image/png');
+        closeIconModal(); showToast('Shop icon updated!');
+      } catch (err) {
+        closeIconModal(); showToast('Could not save this image due to browser CORS restrictions.');
+      }
+    });
+
+    /*************************************************************************
+     * 11. DOWNLOAD & LETTER MODAL
+     *************************************************************************/
+    const letterModal = document.getElementById('letterModal');
+
+    function triggerDownload(transparent) {
+      if (!stageCanvas) return;
+      const exportScale = 2; // 2x upscale for sharper exported bouquet
+      const out = document.createElement('canvas');
+      out.width = stageCanvas.width * exportScale;
+      out.height = stageCanvas.height * exportScale;
+      const outCtx = out.getContext('2d');
+      outCtx.imageSmoothingEnabled = true;
+      outCtx.imageSmoothingQuality = 'high';
+      outCtx.scale(exportScale, exportScale);
+      renderStage(outCtx, { exportTransparent: transparent, isExport: true });
+
+      const link = document.createElement('a');
+      link.download = transparent
+        ? 'made with love, from lalove-transparent.png'
+        : 'made with love, from lalove.png';
+      link.href = out.toDataURL('image/png');
+      link.click();
+
+      if (letterModal) {
+        letterModal.classList.remove('hidden');
+        letterModal.classList.add('flex');
+      }
+    }
+
+    bindBtn('downloadBtn', () => triggerDownload(false));
+    bindBtn('downloadTransparentBtn', () => triggerDownload(true));
+    bindBtn('closeLetterModal', () => {
+      letterModal?.classList.add('hidden');
+      letterModal?.classList.remove('flex');
+    });
+
+    /*************************************************************************
+     * 12. INIT
+     *************************************************************************/
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    window.addEventListener('DOMContentLoaded', () => {
+      createPaperPattern();
+      generateWatercolorWrappers();
+      drawColorWheel();
+      renderPresetSwatches();
+      updateTabIndicator(state.activeTab);
+      renderLeftPanel();
+      resizeCanvas();
+      syncRightPanel();
+      syncDedicationContrast();
+      preloadSheets();
+    });
+  </script>
+</body>
+</html>
